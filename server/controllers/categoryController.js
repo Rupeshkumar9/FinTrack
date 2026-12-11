@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 
 const getCategories = async (req, res, next) => {
   try {
@@ -42,4 +40,4 @@ const deleteCategory = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export { getCategories, createCategory, updateCategory, deleteCategory };
+export default { getCategories, createCategory, updateCategory, deleteCategory };

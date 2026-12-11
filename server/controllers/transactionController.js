@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 
 const getTransactions = async (req, res, next) => {
   try {
@@ -22,8 +20,10 @@ const getTransactions = async (req, res, next) => {
       }),
       prisma.transaction.count({ where }),
     ]);
+
     res.json({ transactions, total, page: parseInt(page), totalPages: Math.ceil(total / parseInt(limit)) });
-  } catch (error) { next(error); }
+  } 
+  catch (error) { next(error); }
 };
 
 const createTransaction = async (req, res, next) => {
@@ -86,4 +86,4 @@ const getSummary = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export { getTransactions, createTransaction, updateTransaction, deleteTransaction, getSummary };
+export default { getTransactions, createTransaction, updateTransaction, deleteTransaction, getSummary };

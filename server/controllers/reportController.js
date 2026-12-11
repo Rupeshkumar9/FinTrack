@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 
 const getMonthlyReport = async (req, res, next) => {
   try {
@@ -61,4 +59,4 @@ const exportCSV = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export { getMonthlyReport, getCategoryReport, exportCSV };
+export default { getMonthlyReport, getCategoryReport, exportCSV };

@@ -1,8 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 
 const DEFAULT_EXPENSE_CATEGORIES = [
   { name: 'Food & Dining', icon: '🍔', color: '#ef4444' },
@@ -25,7 +23,7 @@ const DEFAULT_INCOME_CATEGORIES = [
   { name: 'Other Income', icon: '💵', color: '#64748b' },
 ];
 
-const generateToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '30d' });
+const generateToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 const register = async (req, res, next) => {
   try {
@@ -78,9 +76,15 @@ const login = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-const getMe = async (req, res) => {
-  const { id, name, email, avatar, currency } = req.user;
-  res.json({ id, name, email, avatar, currency });
+const getMe = async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { id: true, name: true, email: true, avatar: true, currency: true },
+    });
+    if (!user) return res.status(401).json({ message: 'User not found' });
+    res.json(user);
+  } catch (error) { next(error); }
 };
 
-export { register, login, getMe };
+export default { register, login, getMe };

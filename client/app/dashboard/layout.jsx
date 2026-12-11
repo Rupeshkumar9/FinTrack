@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { DashboardThemeProvider, useDashboardTheme } from '@/context/DashboardThemeContext';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -14,9 +15,11 @@ import {
   Wallet,
   Menu,
   X,
-  User,
-  PlusCircle,
+  Home,
+  Sun,
+  Moon,
 } from 'lucide-react';
+import { DashboardShellSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -26,8 +29,9 @@ const NAV_ITEMS = [
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
-export default function DashboardLayout({ children }) {
+function DashboardShell({ children }) {
   const { user, loading, logout, isAuthenticated } = useAuth();
+  const { isLight, setTheme, toggleTheme } = useDashboardTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -44,14 +48,7 @@ export default function DashboardLayout({ children }) {
   }, [pathname]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0f0f1a] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-3 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-          <p className="text-sm font-medium text-[#9898b0]">Loading your finances...</p>
-        </div>
-      </div>
-    );
+    return <DashboardShellSkeleton isLight={isLight} />;
   }
 
   if (!isAuthenticated) {
@@ -59,20 +56,50 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="dark-theme-root flex flex-col md:flex-row min-h-screen relative selection:bg-indigo-500 selection:text-white">
+    <div
+      className={`${
+        isLight
+          ? 'dashboard-light selection:bg-orange-500 selection:text-white'
+          : 'dark-theme-root selection:bg-indigo-500 selection:text-white'
+      } flex flex-col md:flex-row min-h-screen relative`}
+    >
       {/* ─── DESKTOP SIDEBAR ─── */}
-      <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 z-30 bg-[#0f0f1a]/95 backdrop-blur-2xl border-r border-white/[0.07]">
-        {/* Logo */}
-        <div className="p-6 border-b border-white/[0.07] flex items-center gap-3">
+      <aside
+        className={`hidden md:flex w-64 flex-col fixed inset-y-0 z-30 border-r ${
+          isLight
+            ? 'bg-white border-neutral-200'
+            : 'bg-[#0f0f1a]/95 backdrop-blur-2xl border-white/[0.07]'
+        }`}
+      >
+        {/* Logo matching Landing Page */}
+        <div
+          className={`p-6 border-b flex items-center gap-3 ${
+            isLight ? 'border-neutral-200' : 'border-white/[0.07]'
+          }`}
+        >
           <Link href="/dashboard" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center text-xl shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
-              💰
+            <div
+              className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
+                isLight
+                  ? 'bg-neutral-950 text-white group-hover:bg-orange-500'
+                  : 'bg-white/10 border border-white/15 text-white group-hover:bg-orange-500'
+              }`}
+            >
+              <Wallet size={19} />
             </div>
             <div>
-              <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+              <span
+                className={`font-extrabold text-lg tracking-tight block leading-tight ${
+                  isLight ? 'text-neutral-950' : 'text-white'
+                }`}
+              >
                 FinTrack
               </span>
-              <span className="block text-[10px] uppercase font-semibold text-[#9898b0] tracking-wider">
+              <span
+                className={`block text-[10px] uppercase font-semibold tracking-wider ${
+                  isLight ? 'text-neutral-500' : 'text-[#9898b0]'
+                }`}
+              >
                 Personal Suite
               </span>
             </div>
@@ -80,39 +107,133 @@ export default function DashboardLayout({ children }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
-            const isActive = pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all group ${
-                  isActive
-                    ? 'bg-gradient-to-r from-blue-500/20 to-purple-500/15 text-white border border-blue-500/30 shadow-lg shadow-blue-500/10'
-                    : 'text-[#9898b0] hover:text-white hover:bg-white/[0.04]'
-                }`}
-              >
-                <Icon
-                  size={19}
-                  className={`transition-colors ${
-                    isActive ? 'text-[#4e8cff]' : 'text-[#9898b0] group-hover:text-white'
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto flex flex-col">
+          <div className="space-y-1.5">
+            {NAV_ITEMS.map((item) => {
+              const isActive = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all group ${
+                    isActive
+                      ? isLight
+                        ? 'bg-neutral-950 text-white shadow-sm'
+                        : 'bg-gradient-to-r from-blue-500/20 to-purple-500/15 text-white border border-blue-500/30 shadow-lg shadow-blue-500/10'
+                      : isLight
+                      ? 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
+                      : 'text-[#9898b0] hover:text-white hover:bg-white/[0.04]'
                   }`}
-                />
-                <span>{item.label}</span>
-                {isActive && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#4e8cff] shadow-[0_0_8px_#4e8cff]" />
-                )}
-              </Link>
-            );
-          })}
+                >
+                  <Icon
+                    size={19}
+                    className={`transition-colors ${
+                      isActive
+                        ? isLight
+                          ? 'text-orange-400'
+                          : 'text-[#4e8cff]'
+                        : isLight
+                        ? 'text-neutral-500 group-hover:text-neutral-950'
+                        : 'text-[#9898b0] group-hover:text-white'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      className={`ml-auto w-1.5 h-1.5 rounded-full ${
+                        isLight
+                          ? 'bg-orange-500'
+                          : 'bg-[#4e8cff] shadow-[0_0_8px_#4e8cff]'
+                      }`}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Back to Home Link */}
+          <div
+            className={`pt-3 mt-3 border-t ${
+              isLight ? 'border-neutral-200' : 'border-white/[0.07]'
+            }`}
+          >
+            <Link
+              href="/"
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all group ${
+                isLight
+                  ? 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100'
+                  : 'text-[#9898b0] hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Home
+                size={19}
+                className={
+                  isLight
+                    ? 'text-neutral-500 group-hover:text-orange-500 transition-colors'
+                    : 'text-[#9898b0] group-hover:text-white transition-colors'
+                }
+              />
+              <span>Home</span>
+            </Link>
+          </div>
         </nav>
 
-        {/* User Card & Logout */}
-        <div className="p-4 border-t border-white/[0.07] bg-white/[0.01]">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.03] border border-white/[0.05] mb-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center font-bold text-white text-sm shrink-0">
+        {/* Theme Switcher + User Card & Logout */}
+        <div
+          className={`p-4 border-t space-y-3 ${
+            isLight ? 'border-neutral-200 bg-neutral-50/70' : 'border-white/[0.07] bg-white/[0.01]'
+          }`}
+        >
+          {/* Theme Switcher */}
+          <div
+            className={`grid grid-cols-2 gap-1 p-1 rounded-xl border ${
+              isLight
+                ? 'bg-neutral-100 border-neutral-200'
+                : 'bg-white/[0.03] border-white/[0.08]'
+            }`}
+            role="group"
+            aria-label="Dashboard theme switcher"
+          >
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                isLight
+                  ? 'bg-white text-neutral-950 shadow-xs border border-neutral-200'
+                  : 'text-[#9898b0] hover:text-white'
+              }`}
+            >
+              <Sun size={13} className={isLight ? 'text-orange-500' : ''} />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                !isLight
+                  ? 'bg-white/10 text-white border border-white/15'
+                  : 'text-neutral-600 hover:text-neutral-950'
+              }`}
+            >
+              <Moon size={13} className={!isLight ? 'text-blue-400' : ''} />
+              <span>Dark</span>
+            </button>
+          </div>
+
+          <div
+            className={`flex items-center gap-3 p-2 rounded-xl border ${
+              isLight
+                ? 'bg-white border-neutral-200'
+                : 'bg-white/[0.03] border-white/[0.05]'
+            }`}
+          >
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0 ${
+                isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
+              }`}
+            >
               {user?.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.avatar} alt="" className="w-full h-full object-cover rounded-lg" />
@@ -121,14 +242,22 @@ export default function DashboardLayout({ children }) {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white truncate">{user?.name || 'User'}</p>
-              <p className="text-xs text-[#9898b0] truncate">{user?.email}</p>
+              <p className={`text-sm font-semibold truncate ${isLight ? 'text-neutral-950' : 'text-white'}`}>
+                {user?.name || 'User'}
+              </p>
+              <p className={`text-xs truncate ${isLight ? 'text-neutral-500' : 'text-[#9898b0]'}`}>
+                {user?.email}
+              </p>
             </div>
           </div>
 
           <button
             onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#ff6b6b] hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/30 transition-all cursor-pointer"
+            className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+              isLight
+                ? 'text-rose-600 hover:bg-rose-50 border-rose-200'
+                : 'text-[#ff6b6b] hover:bg-rose-500/10 border-rose-500/10 hover:border-rose-500/30'
+            }`}
           >
             <LogOut size={15} />
             <span>Sign Out</span>
@@ -137,19 +266,51 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       {/* ─── MOBILE TOP HEADER ─── */}
-      <header className="md:hidden sticky top-0 z-40 bg-[#0f0f1a]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 h-16 flex items-center justify-between">
+      <header
+        className={`md:hidden sticky top-0 z-40 border-b px-4 h-16 flex items-center justify-between ${
+          isLight
+            ? 'bg-white/95 border-neutral-200'
+            : 'bg-[#0f0f1a]/90 backdrop-blur-xl border-white/[0.08]'
+        }`}
+      >
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <span className="text-xl">💰</span>
-          <span className="font-extrabold text-base text-white">FinTrack</span>
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+              isLight
+                ? 'bg-neutral-950 text-white'
+                : 'bg-white/10 border border-white/15 text-white'
+            }`}
+          >
+            <Wallet size={16} />
+          </div>
+          <span className={`font-extrabold text-base ${isLight ? 'text-neutral-950' : 'text-white'}`}>
+            FinTrack
+          </span>
         </Link>
 
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-xs font-bold text-white">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle dashboard theme"
+            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+              isLight
+                ? 'border-neutral-200 text-neutral-700 hover:bg-neutral-100'
+                : 'border-white/10 text-[#9898b0] hover:text-white'
+            }`}
+          >
+            {isLight ? <Moon size={18} /> : <Sun size={18} />}
+          </button>
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white ${
+              isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
+            }`}
+          >
             {user?.name?.charAt(0)?.toUpperCase() || 'U'}
           </div>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#9898b0] hover:text-white"
+            className={`p-2 ${isLight ? 'text-neutral-700 hover:text-neutral-950' : 'text-[#9898b0] hover:text-white'}`}
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -160,20 +321,38 @@ export default function DashboardLayout({ children }) {
       {/* ─── MOBILE DRAWER MENU ─── */}
       {mobileMenuOpen && (
         <div className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end animate-fade-scale">
-          <div className="bg-[#141426] border-t border-white/10 rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div
+            className={`border-t rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto ${
+              isLight ? 'bg-white border-neutral-200' : 'bg-[#141426] border-white/10'
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between pb-3 border-b ${
+                isLight ? 'border-neutral-200' : 'border-white/10'
+              }`}
+            >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center font-bold text-white">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white ${
+                    isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
+                  }`}
+                >
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <div>
-                  <p className="font-bold text-white text-sm">{user?.name}</p>
-                  <p className="text-xs text-[#9898b0]">{user?.email}</p>
+                  <p className={`font-bold text-sm ${isLight ? 'text-neutral-950' : 'text-white'}`}>
+                    {user?.name}
+                  </p>
+                  <p className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9898b0]'}`}>
+                    {user?.email}
+                  </p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 text-[#9898b0]"
+                className={`p-1.5 rounded-lg ${
+                  isLight ? 'bg-neutral-100 text-neutral-600' : 'bg-white/5 text-[#9898b0]'
+                }`}
               >
                 <X size={20} />
               </button>
@@ -189,7 +368,11 @@ export default function DashboardLayout({ children }) {
                     href={item.href}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
                       isActive
-                        ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+                        ? isLight
+                          ? 'bg-neutral-950 text-white'
+                          : 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+                        : isLight
+                        ? 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
                         : 'text-[#9898b0] hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -198,11 +381,27 @@ export default function DashboardLayout({ children }) {
                   </Link>
                 );
               })}
+
+              <Link
+                href="/"
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                  isLight
+                    ? 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
+                    : 'text-[#9898b0] hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Home size={18} />
+                <span>Home</span>
+              </Link>
             </nav>
 
             <button
               onClick={logout}
-              className="w-full py-3 rounded-xl text-sm font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 flex items-center justify-center gap-2"
+              className={`w-full py-3 rounded-xl text-sm font-bold border flex items-center justify-center gap-2 ${
+                isLight
+                  ? 'text-rose-600 bg-rose-50 border-rose-200'
+                  : 'text-rose-400 bg-rose-500/10 border-rose-500/20'
+              }`}
             >
               <LogOut size={16} /> Sign Out
             </button>
@@ -212,13 +411,17 @@ export default function DashboardLayout({ children }) {
 
       {/* ─── MAIN APP CONTENT ─── */}
       <main className="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-x-hidden">
-        <div className="max-w-7xl mx-auto">
-          {children}
-        </div>
+        <div className="max-w-7xl mx-auto">{children}</div>
       </main>
 
       {/* ─── MOBILE BOTTOM QUICK BAR ─── */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0f0f1a]/95 backdrop-blur-xl border-t border-white/[0.08] px-2 py-1.5 flex items-center justify-around">
+      <nav
+        className={`md:hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 py-1.5 flex items-center justify-around ${
+          isLight
+            ? 'bg-white/95 border-neutral-200'
+            : 'bg-[#0f0f1a]/95 backdrop-blur-xl border-white/[0.08]'
+        }`}
+      >
         {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -227,7 +430,13 @@ export default function DashboardLayout({ children }) {
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-colors ${
-                isActive ? 'text-[#4e8cff]' : 'text-[#9898b0] hover:text-white'
+                isActive
+                  ? isLight
+                    ? 'text-orange-600'
+                    : 'text-[#4e8cff]'
+                  : isLight
+                  ? 'text-neutral-500 hover:text-neutral-950'
+                  : 'text-[#9898b0] hover:text-white'
               }`}
             >
               <Icon size={18} className="mb-0.5" />
@@ -240,3 +449,10 @@ export default function DashboardLayout({ children }) {
   );
 }
 
+export default function DashboardLayout({ children }) {
+  return (
+    <DashboardThemeProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </DashboardThemeProvider>
+  );
+}

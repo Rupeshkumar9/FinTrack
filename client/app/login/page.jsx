@@ -1,21 +1,9 @@
 'use client';
-
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import {
-  Mail,
-  Lock,
-  User,
-  Eye,
-  EyeOff,
-  ArrowLeft,
-  Sparkles,
-  ChevronRight,
-  ShieldCheck,
-  Coins,
-} from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, ArrowLeft, Sparkles, ChevronRight, ShieldCheck, Coins, Wallet } from 'lucide-react';
 
 function AuthContent() {
   const searchParams = useSearchParams();
@@ -89,11 +77,11 @@ function AuthContent() {
           <ArrowLeft size={16} /> Back to Home
         </Link>
 
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white text-base shadow-sm">
-            💰
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-neutral-950 text-white flex items-center justify-center">
+            <Wallet size={18} />
           </div>
-          <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-violet-700 to-indigo-800 bg-clip-text text-transparent">
+          <span className="text-xl font-extrabold tracking-tight text-neutral-950">
             FinTrack
           </span>
         </div>
@@ -115,14 +103,14 @@ function AuthContent() {
           </div>
 
           {/* Top Toggle Switch */}
-          <div className="p-1 rounded-xl bg-violet-100/70 border border-violet-200/80 grid grid-cols-2 gap-1 mb-6">
+          <div className="p-1 rounded-xl bg-neutral-100 border border-neutral-200 grid grid-cols-2 gap-1 mb-6">
             <button
               type="button"
               onClick={() => { setMode('login'); setError(''); }}
-              className={`py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+              className={`py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-500/25'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-neutral-950 text-white shadow-sm'
+                  : 'bg-white text-neutral-700 hover:text-neutral-950'
               }`}
             >
               Sign In
@@ -130,10 +118,10 @@ function AuthContent() {
             <button
               type="button"
               onClick={() => { setMode('signup'); setError(''); }}
-              className={`py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+              className={`py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-500/25'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-white text-neutral-700 hover:text-neutral-950'
               }`}
             >
               Sign Up
@@ -161,7 +149,7 @@ function AuthContent() {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Rupesh Kumar"
+                    placeholder="Enter Your Name"
                     className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all shadow-xs"
                   />
                 </div>
@@ -179,7 +167,7 @@ function AuthContent() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="rupesh@example.com"
+                  placeholder="example@example.com"
                   className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all shadow-xs"
                 />
               </div>
@@ -204,7 +192,7 @@ function AuthContent() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff className='cursor-pointer' size={18} /> : <Eye className='cursor-pointer' size={18} />}
                 </button>
               </div>
             </div>
@@ -233,7 +221,7 @@ function AuthContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-lg shadow-violet-500/30 hover:shadow-violet-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full mt-2 py-3.5 rounded-xl font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/25 hover:shadow-orange-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -254,7 +242,7 @@ function AuthContent() {
                 <button
                   type="button"
                   onClick={() => { setMode('signup'); setError(''); }}
-                  className="text-violet-600 font-bold hover:underline"
+                  className="text-orange-600 font-bold hover:underline cursor-pointer"
                 >
                   Create one now
                 </button>
@@ -265,7 +253,7 @@ function AuthContent() {
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setError(''); }}
-                  className="text-violet-600 font-bold hover:underline"
+                  className="text-orange-600 font-bold hover:underline cursor-pointer"
                 >
                   Sign in
                 </button>
@@ -277,7 +265,7 @@ function AuthContent() {
         {/* Security badge */}
         <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
           <ShieldCheck size={14} className="text-violet-600" />
-          <span>Encrypted with JWT & PostgreSQL security</span>
+          <span>Secured with hashed passwords &amp; protected session tokens</span>
         </div>
       </div>
 

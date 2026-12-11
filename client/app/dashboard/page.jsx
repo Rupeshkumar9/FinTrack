@@ -3,34 +3,22 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useDashboardTheme } from '@/context/DashboardThemeContext';
 import { transactionService, reportService, categoryService } from '@/services/dataService';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
-import {
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  PiggyBank,
-  Plus,
-  Trash2,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  Layers,
+
+import { TrendingUp, TrendingDown, Wallet, PiggyBank, Plus, Trash2, ArrowRight, Sparkles, Calendar, Layers,
 } from 'lucide-react';
-import {
-  Chart as ChartJS,
-  ArcElement,
-  Tooltip,
-  Legend,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  PointElement,
-  LineElement,
-  Filler,
+import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
+import {
+  KpiValueSkeleton,
+  BarChartSkeleton,
+  DoughnutChartSkeleton,
+  TransactionListSkeleton,
+} from '@/components/dashboard/DashboardSkeletons';
 
 ChartJS.register(
   ArcElement,
@@ -46,6 +34,7 @@ ChartJS.register(
 
 export default function DashboardOverview() {
   const { user } = useAuth();
+  const { isLight } = useDashboardTheme();
   const currency = user?.currency || 'INR';
 
   const [summary, setSummary] = useState(null);
@@ -64,9 +53,7 @@ export default function DashboardOverview() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    loadAllData();
-  }, []);
+  useEffect(() => { loadAllData() }, []);
 
   const loadAllData = async () => {
     setLoading(true);
@@ -97,11 +84,7 @@ export default function DashboardOverview() {
 
   const handleTypeChange = (newType) => {
     const matchingCats = categories.filter((c) => c.type === newType);
-    setQuickForm({
-      ...quickForm,
-      type: newType,
-      categoryId: matchingCats[0]?.id || '',
-    });
+    setQuickForm({ ...quickForm, type: newType, categoryId: matchingCats[0]?.id || '' });
   };
 
   const handleQuickSubmit = async (e) => {
@@ -130,11 +113,7 @@ export default function DashboardOverview() {
       });
 
       toast.success('Transaction logged!');
-      setQuickForm((prev) => ({
-        ...prev,
-        amount: '',
-        description: '',
-      }));
+      setQuickForm((prev) => ({...prev, amount: '', description: '' }));
       loadAllData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to add transaction');
@@ -169,7 +148,7 @@ export default function DashboardOverview() {
         data: catAmounts,
         backgroundColor: catColors,
         borderWidth: 1,
-        borderColor: 'rgba(15, 15, 26, 0.8)',
+        borderColor: isLight ? '#ffffff' : 'rgba(15, 15, 26, 0.8)',
         hoverOffset: 6,
       },
     ],
@@ -201,7 +180,7 @@ export default function DashboardOverview() {
     plugins: {
       legend: {
         labels: {
-          color: '#9898b0',
+          color: isLight ? '#525252' : '#9898b0',
           font: { size: 11 },
           boxWidth: 12,
         },
@@ -209,12 +188,12 @@ export default function DashboardOverview() {
     },
     scales: {
       x: {
-        ticks: { color: '#64748b', font: { size: 11 } },
+        ticks: { color: isLight ? '#525252' : '#64748b', font: { size: 11 } },
         grid: { display: false },
       },
       y: {
-        ticks: { color: '#64748b', font: { size: 11 } },
-        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+        ticks: { color: isLight ? '#525252' : '#64748b', font: { size: 11 } },
+        grid: { color: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
       },
     },
   };
@@ -241,7 +220,7 @@ export default function DashboardOverview() {
           </Link>
           <Link
             href="/dashboard/budgets"
-            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all flex items-center gap-1.5"
           >
             <PiggyBank size={15} /> View Budgets
           </Link>
@@ -258,12 +237,18 @@ export default function DashboardOverview() {
               <Wallet size={16} />
             </div>
           </div>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#4e8cff] tracking-tight block">
-            {formatCurrency(summary?.balance || 0, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-2 block">
-            Net accumulated liquidity
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#4e8cff] tracking-tight block">
+                {formatCurrency(summary?.balance || 0, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-2 block">
+                Net accumulated liquidity
+              </span>
+            </>
+          )}
         </div>
 
         {/* Income Card */}
@@ -274,12 +259,18 @@ export default function DashboardOverview() {
               <TrendingUp size={16} />
             </div>
           </div>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#00d68f] tracking-tight block">
-            {formatCurrency(summary?.income || 0, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-2 block">
-            Earnings & inflows this month
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#00d68f] tracking-tight block">
+                {formatCurrency(summary?.income || 0, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-2 block">
+                Earnings & inflows this month
+              </span>
+            </>
+          )}
         </div>
 
         {/* Expenses Card */}
@@ -290,12 +281,18 @@ export default function DashboardOverview() {
               <TrendingDown size={16} />
             </div>
           </div>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#ff6b6b] tracking-tight block">
-            {formatCurrency(summary?.expense || 0, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-2 block">
-            Total outgoings recorded
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#ff6b6b] tracking-tight block">
+                {formatCurrency(summary?.expense || 0, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-2 block">
+                Total outgoings recorded
+              </span>
+            </>
+          )}
         </div>
 
         {/* Savings Rate Card */}
@@ -306,18 +303,24 @@ export default function DashboardOverview() {
               <PiggyBank size={16} />
             </div>
           </div>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#feca57] tracking-tight block">
-            {summary?.savingsRate ?? 0}%
-          </span>
-          <span className="text-xs text-[#9898b0] mt-2 block">
-            Target benchmark: &gt;20%
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#feca57] tracking-tight block">
+                {summary?.savingsRate ?? 0}%
+              </span>
+              <span className="text-xs text-[#9898b0] mt-2 block">
+                Target benchmark: &gt;20%
+              </span>
+            </>
+          )}
         </div>
       </div>
 
       {/* ─── TWO-COLUMN CONTENT GRID ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Quick Add Transaction (from expense_tracker_TS) */}
+        {/* LEFT COLUMN: Quick Add Transaction  */}
         <div className="lg:col-span-4 glass-card p-6 border border-white/10">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
@@ -339,7 +342,7 @@ export default function DashboardOverview() {
                 <button
                   type="button"
                   onClick={() => handleTypeChange('expense')}
-                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     quickForm.type === 'expense'
                       ? 'bg-rose-500 text-white shadow-md shadow-rose-500/25'
                       : 'text-[#9898b0] hover:text-white'
@@ -350,7 +353,7 @@ export default function DashboardOverview() {
                 <button
                   type="button"
                   onClick={() => handleTypeChange('income')}
-                  className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     quickForm.type === 'income'
                       ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25'
                       : 'text-[#9898b0] hover:text-white'
@@ -429,7 +432,7 @@ export default function DashboardOverview() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3 rounded-xl font-bold text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {submitting ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -455,7 +458,9 @@ export default function DashboardOverview() {
                 </div>
               </div>
               <div className="h-56">
-                {monthlyData.length > 0 ? (
+                {loading ? (
+                  <BarChartSkeleton />
+                ) : monthlyData.length > 0 ? (
                   <Bar data={barData} options={chartOptions} />
                 ) : (
                   <div className="h-full flex items-center justify-center text-xs text-[#64748b]">
@@ -474,7 +479,9 @@ export default function DashboardOverview() {
                 </div>
               </div>
               <div className="h-56 flex items-center justify-center">
-                {catLabels.length > 0 ? (
+                {loading ? (
+                  <DoughnutChartSkeleton />
+                ) : catLabels.length > 0 ? (
                   <Doughnut
                     data={doughnutData}
                     options={{
@@ -485,7 +492,7 @@ export default function DashboardOverview() {
                         legend: {
                           position: 'bottom',
                           labels: {
-                            color: '#9898b0',
+                            color: isLight ? '#525252' : '#9898b0',
                             font: { size: 10 },
                             boxWidth: 10,
                             padding: 8,
@@ -503,7 +510,7 @@ export default function DashboardOverview() {
             </div>
           </div>
 
-          {/* Recent Transactions Feed (Styled after expense_tracker_TS history) */}
+          {/* Recent Transactions Feed  */}
           <div className="glass-card p-6 border border-white/10">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -518,7 +525,9 @@ export default function DashboardOverview() {
               </Link>
             </div>
 
-            {recentTx.length === 0 ? (
+            {loading ? (
+              <TransactionListSkeleton count={5} compact />
+            ) : recentTx.length === 0 ? (
               <div className="text-center py-12">
                 <span className="text-3xl block mb-2">📋</span>
                 <p className="text-sm font-semibold text-white">No transactions yet</p>

@@ -4,16 +4,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { categoryService } from '@/services/dataService';
 import toast from 'react-hot-toast';
-import {
-  User,
-  Plus,
-  Trash2,
-  X,
-  Coins,
-  Shield,
-  Layers,
-  Sparkles,
-} from 'lucide-react';
+import { User, Plus, Trash2, X, Coins, Shield, Layers, Sparkles } from 'lucide-react';
+import { CategoryGridSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const EMOJI_PALETTE = [
   '📦', '🍔', '🚗', '🏠', '💡', '🛍️', '🎬', '🏥', '📚', '✈️',
@@ -152,7 +144,7 @@ export default function SettingsPage() {
 
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md shadow-blue-500/20 flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus size={16} /> Add Category
           </button>
@@ -162,58 +154,70 @@ export default function SettingsPage() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-rose-400 mb-3 flex items-center gap-1.5">
             <span>🔴 Expense Categories</span>
-            <span className="text-[#9898b0] font-normal">({expenseCategories.length})</span>
+            <span className="text-[#9898b0] font-normal">
+              ({loading ? '...' : expenseCategories.length})
+            </span>
           </h3>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-            {expenseCategories.map((c) => (
-              <div
-                key={c.id}
-                className="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:border-white/15 transition-all"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-lg">{c.icon}</span>
-                  <span className="text-xs font-semibold text-white truncate">{c.name}</span>
-                </div>
-                <button
-                  onClick={() => handleDeleteCategory(c.id)}
-                  className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
-                  title="Delete Category"
+          {loading ? (
+            <CategoryGridSkeleton count={8} />
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              {expenseCategories.map((c) => (
+                <div
+                  key={c.id}
+                  className="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:border-white/15 transition-all"
                 >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))}
-          </div>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-lg">{c.icon}</span>
+                    <span className="text-xs font-semibold text-white truncate">{c.name}</span>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteCategory(c.id)}
+                    className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
+                    title="Delete Category"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Income Categories */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
             <span>💚 Income Categories</span>
-            <span className="text-[#9898b0] font-normal">({incomeCategories.length})</span>
+            <span className="text-[#9898b0] font-normal">
+              ({loading ? '...' : incomeCategories.length})
+            </span>
           </h3>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-            {incomeCategories.map((c) => (
-              <div
-                key={c.id}
-                className="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:border-white/15 transition-all"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-lg">{c.icon}</span>
-                  <span className="text-xs font-semibold text-white truncate">{c.name}</span>
-                </div>
-                <button
-                  onClick={() => handleDeleteCategory(c.id)}
-                  className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
-                  title="Delete Category"
+          {loading ? (
+            <CategoryGridSkeleton count={4} />
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              {incomeCategories.map((c) => (
+                <div
+                  key={c.id}
+                  className="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:border-white/15 transition-all"
                 >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))}
-          </div>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-lg">{c.icon}</span>
+                    <span className="text-xs font-semibold text-white truncate">{c.name}</span>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteCategory(c.id)}
+                    className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
+                    title="Delete Category"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -328,7 +332,7 @@ export default function SettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {saving ? 'Creating...' : 'Create Category'}
                 </button>

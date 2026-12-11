@@ -3,20 +3,9 @@ import { AuthProvider } from '@/context/AuthContext';
 import { Toaster } from 'react-hot-toast';
 
 export const metadata = {
-  title: {
-    default: 'FinTrack — Smart Personal Finance & Expense Tracker',
-    template: '%s | FinTrack',
-  },
+  title: { default: 'FinTrack — Smart Personal Finance & Expense Tracker', template: '%s | FinTrack' },
   description: 'Take full control of your money with FinTrack. Beautiful dark glassmorphic expense tracking, visual budget planning, multi-currency support, and financial analytics.',
-  keywords: [
-    'expense tracker',
-    'budget planner',
-    'personal finance',
-    'money management',
-    'financial freedom',
-    'savings rate',
-    'income expense tracker',
-  ],
+  keywords: ['expense tracker', 'budget planner', 'personal finance', 'money management', 'financial freedom', 'savings rate', 'income expense tracker'],
   authors: [{ name: 'FinTrack Team' }],
   creator: 'FinTrack',
   openGraph: {
@@ -31,10 +20,7 @@ export const metadata = {
     title: 'FinTrack — Smart Personal Finance & Expense Tracker',
     description: 'Track expenses, create monthly budgets, and analyze spending habits with elegance.',
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true }
 };
 
 export const viewport = {

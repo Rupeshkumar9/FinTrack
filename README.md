@@ -1,277 +1,233 @@
-# 💰 FinTrack — Smart Personal Finance & Expense Tracker
+# FinTrack — Clarity-First Personal Finance Tracker
 
-A modern, full-stack personal finance and expense tracking web application engineered with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Node.js (ES6 Express)**, and **PostgreSQL with Prisma ORM**.
-
-FinTrack empowers users to effortlessly monitor daily income and expenses, set monthly category budgets, explore visual financial breakdowns with interactive charts, and export data for offline analysis.
+Take complete control of your everyday money. FinTrack is a clean, fast personal finance workspace for logging income and expenses, setting monthly category budgets, inspecting 6-month cash flow trends, and exporting your ledger anytime — with zero ads or clutter.
 
 ---
 
-## ✨ Features
+## Highlights
 
-- 🎨 **Dark Glassmorphic UI**: Sleek dark aesthetic with glowing violet and emerald accents, responsive across mobile, tablet, and desktop screens.
-- 🔐 **Dual Auth Portal**: Beautiful sliding white & violet toggle between Login and Sign Up with smooth interactive transitions.
-- 📊 **Dynamic Dashboard**: Real-time overview of Total Balance, Monthly Income, Total Expenses, and Savings Rate.
-- 💸 **Full Transaction Management**:
-  - Filter transactions by category, transaction type (*Income* vs. *Expense*), and date ranges.
-  - Search transactions instantly by description or keyword.
-  - Pagination controls for handling high transaction volumes.
-  - Quick modal for logging income and expenses.
-- 🎯 **Monthly Category Budgeting**:
-  - Define custom monthly spending thresholds per category.
-  - Visual progress indicators with contextual alerts (normal, >80% warning, >100% exceeded).
-- 📈 **Visual Reports & Analytics**:
-  - Monthly cash flow trends (Income vs. Expenses over time).
-  - Category-based expense distribution donut charts.
-  - Summary cards displaying monthly net cash flow and high-spending categories.
-- 📥 **CSV Data Export**: One-click transaction history export to `.csv` for spreadsheets, tax records, or accounting software.
-- 🏷️ **Custom Category Support**: Easily add custom categories with personalized emoji icons and hex color codes.
-- 💱 **Multi-Currency Support**: Switch between USD ($), EUR (€), GBP (£), INR (₹), JPY (¥), CAD ($), and AUD ($) with instant formatted values.
-- 🌐 **Public Landing & Blog Previews**: Clean landing page highlighting core capabilities, with feature preview sections and newsletter subscription placeholders.
+- **Crisp Editorial Experience**: White, ink-black, orange, and emerald-green landing page built with static generation (SSG), plus an **Interactive Live Sandbox (Beta)** with a built-in currency converter visitors can test without signing up.
+- **Light & Dark Dashboard Suite**: Defaults to a clean Light Mode matching the homepage with an instant sidebar toggle to Dark Mode, complete with shimmer skeleton loading states.
+- **Smart Transaction Ledger**: Filter by type (`income` / `expense`), category, search keywords, or date range with server-side pagination.
+- **Monthly Category Budgets**: Set category spending ceilings with visual progress alerts (`>80%` warning, `>=100%` exceeded).
+- **6-Month Analytics & CSV Export**: Track income vs. expense trajectories, spending mix breakdowns, net surplus, and download your full ledger as `.csv` in one click.
+- **Multi-Currency Ready**: Format accounts across `INR (₹)`, `USD ($)`, `EUR (€)`, and `GBP (£)`.
+- **SSR FinTrack Journal (`/blog`)**: Server-rendered on every request from PostgreSQL with category filtering, search, dedicated article pages (`/blog/[slug]`), and `10 + 9` Load More pagination.
+- **Private by Design**: Isolated user accounts with `bcryptjs` password hashing and `JWT` session authentication.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Layer | Technology |
+| Layer | Stack |
 |---|---|
-| **Frontend Framework** | [Next.js 16](https://nextjs.org/) (App Router) |
-| **UI Library** | [React 19](https://react.dev/) |
-| **Styling & Design** | [Tailwind CSS v4](https://tailwindcss.com/) |
-| **Icons** | [Lucide React](https://lucide.dev/) |
-| **Data Visualization** | [Chart.js](https://www.chartjs.org/) & [react-chartjs-2](https://react-chartjs-2.js.org/) |
-| **Backend Runtime** | [Node.js](https://nodejs.org/) (ES6 Modules) |
-| **API Framework** | [Express.js](https://expressjs.com/) |
-| **Database & ORM** | [PostgreSQL](https://www.postgresql.org/) & [Prisma ORM 5](https://www.prisma.io/) |
-| **Authentication** | JSON Web Tokens ([jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)) & [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
-| **HTTP Client** | [Axios](https://axios-http.com/) |
-| **Notifications** | [React Hot Toast](https://react-hot-toast.com/) |
+| **Frontend** | Next.js 16 (App Router), React 19, Tailwind CSS v4 |
+| **UI & Charts** | Lucide Icons, Chart.js (`react-chartjs-2`), React Hot Toast |
+| **HTTP Client** | Axios (client API requests) & native `fetch` (Next.js SSR) |
+| **Backend** | Node.js (ES Modules), Express 4 |
+| **Database** | PostgreSQL + Prisma ORM 5 |
+| **Auth & Security** | `bcryptjs`, JSON Web Tokens (`jsonwebtoken`), CORS |
+| **Dev Tooling** | ESLint 10, Nodemon, Concurrently |
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
-```
-FinTrack/
-├── client/                      # Next.js Frontend Client
-│   ├── app/                     # App Router pages & layouts
-│   │   ├── globals.css          # Tailwind CSS global styling
-│   │   ├── layout.jsx           # Root layout with AuthProvider & Toaster
-│   │   ├── page.jsx             # Public landing page
-│   │   ├── login/page.jsx       # Auth page (Login / Signup slider toggle)
-│   │   ├── blog/page.jsx        # Blog & insights previews
+```text
+finTrack/
+├── client/                              # Next.js 16 Frontend
+│   ├── app/
+│   │   ├── globals.css                  # Theme tokens, light/dark overrides & skeleton shimmer
+│   │   ├── layout.jsx                   # Root layout with AuthProvider & Toaster
+│   │   ├── page.jsx                     # SSG landing page
+│   │   ├── login/page.jsx               # Sign In / Sign Up portal
+│   │   ├── blog/
+│   │   │   ├── page.jsx                 # SSR blog index (10 initial + Load More)
+│   │   │   ├── loading.jsx              # Streaming SSR skeleton for /blog
+│   │   │   └── [slug]/
+│   │   │       ├── page.jsx             # SSR article reader
+│   │   │       └── loading.jsx          # Streaming SSR skeleton for /blog/[slug]
 │   │   └── dashboard/
-│   │       ├── layout.jsx       # Dashboard shell with responsive sidebar & navbar
-│   │       ├── page.jsx         # Overview dashboard with stats and charts
-│   │       ├── transactions/    # Transactions list, search, filters & modals
-│   │       ├── budgets/         # Monthly category budget goals & tracking
-│   │       ├── reports/         # Analytics graphs & CSV export
-│   │       └── settings/        # Currency picker & account preferences
+│   │       ├── layout.jsx               # Sidebar shell, Light/Dark switcher & Home link
+│   │       ├── page.jsx                 # Overview KPIs, Quick Add, charts & recent feed
+│   │       ├── transactions/page.jsx    # Full ledger with search, filters & pagination
+│   │       ├── budgets/page.jsx         # Monthly category budgets & limits
+│   │       ├── reports/page.jsx         # 6-month trend charts & CSV export
+│   │       └── settings/page.jsx        # Profile & custom emoji categories
+│   ├── components/
+│   │   ├── landing/
+│   │   │   ├── LandingHeader.jsx        # Route-aware public navbar
+│   │   │   ├── InteractiveSandbox.jsx   # In-browser Beta ledger & currency converter
+│   │   │   └── FooterAuthLink.jsx       # Auth-aware Sign In / Dashboard footer link
+│   │   ├── blog/
+│   │   │   └── BlogLoadMoreGrid.jsx     # Client Load More grid (9 posts per batch)
+│   │   └── dashboard/
+│   │       └── DashboardSkeletons.jsx   # Shared shimmer skeletons for dashboard views
 │   ├── context/
-│   │   └── AuthContext.jsx      # Global authentication state
+│   │   ├── AuthContext.jsx              # Auth state & token management
+│   │   └── DashboardThemeContext.jsx    # Light/Dark dashboard preference
 │   ├── services/
-│   │   ├── api.js               # Axios instance with auth interceptor
-│   │   ├── authService.js       # Auth API methods
-│   │   └── dataService.js       # Transactions, Budgets, Reports API methods
+│   │   ├── api.js                       # Axios instance & auth interceptor
+│   │   ├── authService.js               # Login, register & profile calls
+│   │   └── dataService.js               # Transactions, categories, budgets & reports
 │   ├── utils/
-│   │   └── formatCurrency.js    # Multi-currency formatter
-│   ├── next.config.mjs          # Next.js config with API proxy rewrites
+│   │   ├── blogApi.js                   # Server-side SSR blog fetch helpers
+│   │   └── formatCurrency.js            # Multi-currency formatter
+│   ├── eslint.config.js
+│   ├── next.config.mjs                  # Rewrites /api/* -> Express backend
 │   └── package.json
 │
-├── server/                      # Express REST API Backend
-│   ├── controllers/             # Business logic & request handlers
-│   │   ├── authController.js    # Register, login, profile, currency update
-│   │   ├── transactionController.js # CRUD for transactions + pagination
-│   │   ├── categoryController.js    # Categories CRUD + user defaults
-│   │   ├── budgetController.js      # Monthly category budget limits
-│   │   └── reportController.js      # Aggregations, summaries & trends
+├── server/                              # Express REST API
+│   ├── config/db.js                     # Prisma client & PostgreSQL connection
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── transactionController.js
+│   │   ├── categoryController.js
+│   │   ├── budgetController.js
+│   │   ├── reportController.js
+│   │   └── blogController.js
 │   ├── middleware/
-│   │   ├── auth.js              # JWT verification middleware
-│   │   └── errorHandler.js      # Centralized error handler
+│   │   ├── auth.js                      # JWT auth guard
+│   │   └── errorHandler.js
 │   ├── prisma/
-│   │   ├── schema.prisma        # Prisma database schema definition
-│   │   └── migrations/          # PostgreSQL schema migration history
-│   ├── routes/                  # Express route definitions
-│   ├── server.js                # Server entry point (ES6 Module)
+│   │   ├── schema.prisma                # User, Category, Transaction, Budget, BlogPost
+│   │   ├── seedBlogs.js                 # Interactive add/delete CLI for sample blog posts
+│   │   └── migrations/
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── transactionRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── budgetRoutes.js
+│   │   ├── reportRoutes.js
+│   │   └── blogRoutes.js
+│   ├── app.js                           # Express app & route mounting
+│   ├── server.js                        # Server bootstrap
 │   └── package.json
 │
-├── .gitignore                   # Root gitignore protecting secrets & build files
-└── README.md                    # Project documentation
+├── package.json                         # Root workspace scripts (concurrently)
+└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
-
-Follow these steps to set up and run FinTrack locally on your machine.
+## Getting Started
 
 ### Prerequisites
-- **Node.js**: v18.x or higher installed
-- **npm**: v9.x or higher
-- **PostgreSQL**: Local PostgreSQL service OR Docker installed
+- **Node.js** v18+ and **npm** v9+
+- **PostgreSQL** database (local instance, Docker, or hosted Postgres such as Neon)
 
----
-
-### Step 1: Database Setup
-
-#### Option A: Run PostgreSQL via Docker (Recommended)
-You can launch a PostgreSQL container with a single command:
-
+### 1. Install All Dependencies (Root)
+From the repository root:
 ```bash
-docker run --name fintrack-postgres \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=expense_tracker \
-  -p 5432:5432 \
-  -d postgres:15-alpine
+npm run install:all
 ```
 
-#### Option B: Local PostgreSQL Service
-Create a database named `expense_tracker` in your local PostgreSQL instance:
-```sql
-CREATE DATABASE expense_tracker;
-```
-
----
-
-### Step 2: Backend Setup (`server`)
-
-1. **Navigate to the server directory**:
-   ```bash
-   cd server
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables**:
-   Copy the example environment file:
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and verify your configuration:
-   ```env
-   PORT=5000
-   NODE_ENV=development
-   DATABASE_URL="postgresql://postgres:postgres@localhost:5432/expense_tracker?schema=public"
-   JWT_SECRET=your_jwt_secret_key_here
-   CLIENT_URL=http://localhost:3000
-   ```
-
-4. **Run Prisma Migrations & Generate Client**:
-   ```bash
-   npx prisma migrate dev --name init
-   ```
-
-5. **Start the API Server**:
-   ```bash
-   npm run dev
-   ```
-   The backend API will start at: `http://localhost:5000`  
-   Health check endpoint: `http://localhost:5000/api/health`
-
----
-
-### Step 3: Frontend Setup (`client`)
-
-1. **Open a new terminal and navigate to the client directory**:
-   ```bash
-   cd client
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables (Optional)**:
-   ```bash
-   cp .env.example .env.local
-   ```
-   *(By default, Next.js rewrites all `/api/*` requests directly to `http://localhost:5000/api/*` via `next.config.mjs`)*
-
-4. **Start the Development Server**:
-   ```bash
-   npm run dev
-   ```
-   Open your browser and visit: [http://localhost:3000](http://localhost:3000)
-
----
-
-## 📡 API Reference
-
-All protected endpoints require an `Authorization: Bearer <token>` header.
-
-### Authentication (`/api/auth`)
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `POST` | `/api/auth/register` | Register new user account & seed default categories | No |
-| `POST` | `/api/auth/login` | Authenticate user & return JWT token | No |
-| `GET` | `/api/auth/me` | Retrieve authenticated user profile | Yes |
-| `PUT` | `/api/auth/currency` | Update user preferred currency code | Yes |
-
-### Transactions (`/api/transactions`)
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `GET` | `/api/transactions` | List transactions (supports `page`, `limit`, `type`, `categoryId`, `search`, `startDate`, `endDate`) | Yes |
-| `POST` | `/api/transactions` | Create a new transaction | Yes |
-| `DELETE` | `/api/transactions/:id` | Delete an existing transaction | Yes |
-
-### Categories (`/api/categories`)
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `GET` | `/api/categories` | Retrieve all categories for the authenticated user | Yes |
-| `POST` | `/api/categories` | Create a new custom category | Yes |
-| `DELETE` | `/api/categories/:id` | Delete a category | Yes |
-
-### Monthly Budgets (`/api/budgets`)
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `GET` | `/api/budgets?month=X&year=Y` | Get budgets with actual spending & alert status | Yes |
-| `POST` | `/api/budgets` | Set or update (upsert) monthly category budget limit | Yes |
-| `DELETE` | `/api/budgets/:id` | Remove a budget goal | Yes |
-
-### Analytics & Reports (`/api/reports`)
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `GET` | `/api/reports/summary` | Overall financial totals, savings rate, and recent activity | Yes |
-| `GET` | `/api/reports/category-breakdown`| Aggregated spending distribution by category | Yes |
-| `GET` | `/api/reports/monthly-trends` | 6-month historical income vs. expense comparison | Yes |
-
-### System Health
-| Method | Endpoint | Description | Protected |
-|---|---|---|:---:|
-| `GET` | `/api/health` | Service liveness and API status check | No |
-
----
-
-## 📦 Building for Production
-
-### Build Frontend
-```bash
-cd client
-npm run build
-npm run start
-```
-
-### Run Backend in Production Mode
+### 2. Configure Environment Variables
+**Backend (`server/.env`):**
 ```bash
 cd server
-npm run start
+cp .env.example .env
+```
+Set your PostgreSQL connection string and JWT secret:
+```env
+PORT=5000
+NODE_ENV=development
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/expense_tracker?schema=public"
+JWT_SECRET=your_jwt_secret_key_here_min_32_chars
+CLIENT_URL=http://localhost:3000
 ```
 
+**Frontend (`client/.env.development` / `.env.local`):**
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
+*(In local dev, `client/next.config.mjs` also proxies `/api/*` to `http://localhost:5000/api/*`.)*
+
+### 3. Sync Database Schema & Seed Blog Posts
+From `server/`:
+```bash
+npx prisma db push
+npx prisma generate
+node prisma/seedBlogs.js
+```
+*(Choose `1` to seed 25 sample FinTrack Journal articles, or `2` to delete posts.)*
+
+### 4. Run Both Server & Client from Root
+From the repository root:
+```bash
+npm run dev
+```
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:5000`
+
+#### All Root Scripts
+| Command | Description |
+|---|---|
+| `npm run install:all` | Install dependencies in root, `server/`, and `client/` |
+| `npm run dev` | Run Express API and Next.js dev server concurrently |
+| `npm run dev:server` | Run only the Express backend in dev mode |
+| `npm run dev:client` | Run only the Next.js frontend in dev mode |
+| `npm run build` | Generate Prisma client and build Next.js for production |
+| `npm run start` | Start both backend and Next.js production servers concurrently |
+
 ---
 
-## 🛡️ Security Best Practices
+## API Routes
 
-- Real credentials, database passwords, and JWT secret tokens are stored exclusively in `.env` files and strictly excluded from version control via `.gitignore`.
-- Password hashes are stored using salted `bcryptjs` encryption.
-- All database queries are parameterized and sanitized through Prisma ORM to guard against SQL injection.
-- Strict CORS protection restricts unauthorized cross-origin requests.
+Base URL: `http://localhost:5000` (protected routes require `Authorization: Bearer <token>`).
+
+### Health & Info
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/` | Public | API status and endpoint index |
+| `GET` | `/api/health` | Public | Health check |
+
+### Authentication (`/api/auth`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | Public | Register user, seed default categories, return JWT |
+| `POST` | `/api/auth/login` | Public | Authenticate user and return JWT |
+| `GET` | `/api/auth/me` | Protected | Fetch current authenticated user profile |
+
+### Transactions (`/api/transactions`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/transactions` | Protected | List transactions (supports `page`, `limit`, `search`, `type`, `categoryId`, `startDate`, `endDate`) |
+| `GET` | `/api/transactions/summary` | Protected | Get total balance, income, expenses, savings rate & category breakdown |
+| `POST` | `/api/transactions` | Protected | Create a transaction |
+| `PUT` | `/api/transactions/:id` | Protected | Update a transaction |
+| `DELETE` | `/api/transactions/:id` | Protected | Delete a transaction |
+
+### Categories (`/api/categories`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/categories` | Protected | List user categories |
+| `POST` | `/api/categories` | Protected | Create custom category (name, icon, color, type) |
+| `PUT` | `/api/categories/:id` | Protected | Update category |
+| `DELETE` | `/api/categories/:id` | Protected | Delete unused category |
+
+### Budgets (`/api/budgets`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/budgets` | Protected | Get monthly budgets with live spent % (`month`, `year`) |
+| `POST` | `/api/budgets` | Protected | Create or update a monthly category budget limit |
+| `DELETE` | `/api/budgets/:id` | Protected | Remove a budget limit |
+
+### Reports (`/api/reports`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/reports/monthly` | Protected | Monthly income, expense & balance series (`months`) |
+| `GET` | `/api/reports/category` | Protected | Category-wise spending aggregation |
+| `GET` | `/api/reports/export` | Protected | Download filtered transactions as CSV |
+
+### Blog (`/api/blogs`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/blogs` | Public | Paginated blog posts (`offset`, `limit`, `page`, `category`, `q`) + distinct `categories`, `total`, `hasMore` |
+| `GET` | `/api/blogs/:slug` | Public | Fetch single post by `slug` + up to 3 related articles |
 
 ---
 
-## 📄 License
+## License
 
-This project is open-source under the [ISC License](LICENSE).
+Open-source under the ISC License.

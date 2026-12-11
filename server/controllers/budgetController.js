@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 
 const getBudgets = async (req, res, next) => {
   try {
@@ -51,4 +49,4 @@ const deleteBudget = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export { getBudgets, upsertBudget, deleteBudget };
+export default { getBudgets, upsertBudget, deleteBudget };

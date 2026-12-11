@@ -5,19 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { transactionService, categoryService } from '@/services/dataService';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
-import {
-  Plus,
-  Search,
-  Trash2,
-  Edit3,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  ArrowUpRight,
-  ArrowDownRight,
-  Calendar,
-} from 'lucide-react';
+import { Plus, Search, Trash2, Edit3, X, ChevronLeft, ChevronRight, Filter, ArrowUpRight, ArrowDownRight, Calendar } from 'lucide-react';
+import { TransactionListSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 export default function TransactionsPage() {
   const { user } = useAuth();
@@ -184,7 +173,7 @@ export default function TransactionsPage() {
 
         <button
           onClick={openAddModal}
-          className="px-5 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="px-5 py-3 rounded-xl font-bold text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <Plus size={18} /> New Transaction
         </button>
@@ -195,7 +184,7 @@ export default function TransactionsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
           {/* Search Input */}
           <div className="lg:col-span-4 relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9898b0]" />
+            <Search size={16} className="absolute left-3.6 top-1/2 -translate-y-1/2 text-[#9898b0]" />
             <input
               type="text"
               value={search}
@@ -210,11 +199,11 @@ export default function TransactionsPage() {
             <select
               value={typeFilter}
               onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-              className="dark-input"
+              className="dark-input cursor-pointer"
             >
-              <option value="">All Types</option>
-              <option value="income">💚 Incomes Only</option>
-              <option value="expense">🔴 Expenses Only</option>
+              <option value="" >All Types</option>
+              <option value="income" >💚 Incomes Only</option>
+              <option value="expense" >🔴 Expenses Only</option>
             </select>
           </div>
 
@@ -223,7 +212,7 @@ export default function TransactionsPage() {
             <select
               value={categoryFilter}
               onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-              className="dark-input"
+              className="dark-input cursor-pointer"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -240,14 +229,14 @@ export default function TransactionsPage() {
               type="date"
               value={startDate}
               onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
-              className="dark-input text-xs"
+              className="dark-input text-xs cursor-pointer"
               title="Start Date"
             />
             <input
               type="date"
               value={endDate}
               onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
-              className="dark-input text-xs"
+              className="dark-input text-xs cursor-pointer"
               title="End Date"
             />
           </div>
@@ -277,10 +266,7 @@ export default function TransactionsPage() {
       {/* Transaction List / Table */}
       <div className="glass-card border border-white/10 overflow-hidden">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-3 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-            <p className="text-xs text-[#9898b0]">Fetching transactions...</p>
-          </div>
+          <TransactionListSkeleton count={6} />
         ) : transactions.length === 0 ? (
           <div className="py-16 text-center">
             <span className="text-3xl block mb-2">🔍</span>
@@ -424,7 +410,7 @@ export default function TransactionsPage() {
                         categoryId: exps[0]?.id || modalForm.categoryId,
                       });
                     }}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                    className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       modalForm.type === 'expense'
                         ? 'bg-rose-500 text-white shadow-md'
                         : 'text-[#9898b0]'
@@ -442,7 +428,7 @@ export default function TransactionsPage() {
                         categoryId: incs[0]?.id || modalForm.categoryId,
                       });
                     }}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                    className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       modalForm.type === 'income'
                         ? 'bg-emerald-500 text-white shadow-md'
                         : 'text-[#9898b0]'
@@ -524,7 +510,7 @@ export default function TransactionsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md shadow-blue-500/20 cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : editingTx ? 'Update Record' : 'Save Record'}
                 </button>

@@ -2,29 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useDashboardTheme } from '@/context/DashboardThemeContext';
 import { reportService } from '@/services/dataService';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
-import {
-  Download,
-  BarChart3,
-  TrendingUp,
-  FileSpreadsheet,
-  PieChart,
-  Calendar,
-} from 'lucide-react';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  PointElement,
-  LineElement,
-  Filler,
-  Tooltip,
-  Legend,
-} from 'chart.js';
+import { Download, BarChart3, TrendingUp, FileSpreadsheet, PieChart, Calendar } from 'lucide-react';
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler, Tooltip, Legend } from 'chart.js';
 import { Line, Bar } from 'react-chartjs-2';
+import { BarChartSkeleton, CategoryBreakdownSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 ChartJS.register(
   CategoryScale,
@@ -39,6 +24,7 @@ ChartJS.register(
 
 export default function ReportsPage() {
   const { user } = useAuth();
+  const { isLight } = useDashboardTheme();
   const currency = user?.currency || 'INR';
 
   const [monthlyData, setMonthlyData] = useState([]);
@@ -134,17 +120,17 @@ export default function ReportsPage() {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        labels: { color: '#9898b0', font: { size: 11 }, boxWidth: 12 },
+        labels: { color: isLight ? '#525252' : '#9898b0', font: { size: 11 }, boxWidth: 12 },
       },
     },
     scales: {
       x: {
-        ticks: { color: '#64748b', font: { size: 11 } },
+        ticks: { color: isLight ? '#525252' : '#64748b', font: { size: 11 } },
         grid: { display: false },
       },
       y: {
-        ticks: { color: '#64748b', font: { size: 11 } },
-        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+        ticks: { color: isLight ? '#525252' : '#64748b', font: { size: 11 } },
+        grid: { color: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.05)' },
       },
     },
   };
@@ -188,9 +174,7 @@ export default function ReportsPage() {
 
           <div className="h-64">
             {loading ? (
-              <div className="h-full flex items-center justify-center">
-                <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-              </div>
+              <BarChartSkeleton heightClass="h-64" />
             ) : (
               <Line data={lineData} options={chartOpts} />
             )}
@@ -211,9 +195,7 @@ export default function ReportsPage() {
 
           <div className="h-64">
             {loading ? (
-              <div className="h-full flex items-center justify-center">
-                <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-              </div>
+              <BarChartSkeleton heightClass="h-64" />
             ) : (
               <Bar data={balanceData} options={chartOpts} />
             )}
@@ -228,13 +210,17 @@ export default function ReportsPage() {
             <h3 className="text-base font-bold text-white">Category-Wise Spending Breakdown</h3>
             <p className="text-xs text-[#9898b0]">Ranked by total expenditure</p>
           </div>
-          <span className="text-xs font-semibold text-white bg-white/5 px-3 py-1 rounded-full border border-white/10">
-            Total: {formatCurrency(totalExpensesAllTime, currency)}
-          </span>
+          {loading ? (
+            <div className="h-6 w-28 rounded-full skeleton-dark" />
+          ) : (
+            <span className="text-xs font-semibold text-white bg-white/5 px-3 py-1 rounded-full border border-white/10">
+              Total: {formatCurrency(totalExpensesAllTime, currency)}
+            </span>
+          )}
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-xs text-[#9898b0]">Crunching category metrics...</div>
+          <CategoryBreakdownSkeleton count={5} />
         ) : categoryData.length === 0 ? (
           <div className="py-12 text-center text-xs text-[#9898b0]">No expense categories to display yet.</div>
         ) : (

@@ -195,3 +195,236 @@ body {
   border-radius: 24px;
 }
 
+/* Shimmer Skeleton Loaders */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-light {
+  background: linear-gradient(90deg, #f5f5f5 25%, #e5e5e5 50%, #f5f5f5 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.doughnut-cutout {
+  background-color: #131325;
+}
+
+/* Dashboard Light Mode (matches Landing Page white / orange / black / green theme) */
+.dashboard-light {
+  background-color: #fafafa;
+  background-image: none;
+  color: #0a0a0a;
+}
+
+.dashboard-light .glass-card {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.05);
+}
+
+.dashboard-light .stat-card-base {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.04);
+}
+
+.dashboard-light .stat-card-balance::before {
+  background: #0a0a0a;
+}
+.dashboard-light .stat-card-balance:hover {
+  box-shadow: 0 8px 20px rgba(10, 10, 10, 0.08);
+}
+
+.dashboard-light .stat-card-income::before {
+  background: #059669;
+}
+.dashboard-light .stat-card-income:hover {
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.12);
+}
+
+.dashboard-light .stat-card-expense::before {
+  background: #e11d48;
+}
+.dashboard-light .stat-card-expense:hover {
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.12);
+}
+
+.dashboard-light .stat-card-savings::before {
+  background: #f97316;
+}
+.dashboard-light .stat-card-savings:hover {
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.14);
+}
+
+.dashboard-light .dark-input {
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  color: #0a0a0a;
+}
+
+.dashboard-light .dark-input::placeholder {
+  color: #a3a3a3;
+}
+
+.dashboard-light .dark-input:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+}
+
+.dashboard-light .dark-input option {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+/* Text visibility overrides in light mode */
+.dashboard-light .text-white {
+  color: #0a0a0a;
+}
+
+.dashboard-light :is(
+  .bg-gradient-to-r,
+  .bg-gradient-to-tr,
+  .bg-orange-500,
+  .bg-orange-600,
+  .bg-neutral-950,
+  .bg-rose-500,
+  .bg-emerald-500,
+  .bg-emerald-600
+).text-white,
+.dashboard-light :is(
+  .bg-gradient-to-r,
+  .bg-gradient-to-tr,
+  .bg-orange-500,
+  .bg-orange-600,
+  .bg-neutral-950,
+  .bg-rose-500,
+  .bg-emerald-500,
+  .bg-emerald-600
+) .text-white {
+  color: #ffffff;
+}
+
+.dashboard-light .text-\[\#e8e8f0\] {
+  color: #171717;
+}
+
+.dashboard-light .text-\[\#9898b0\] {
+  color: #525252;
+}
+
+.dashboard-light .text-\[\#64748b\] {
+  color: #737373;
+}
+
+.dashboard-light .text-\[\#4e8cff\] {
+  color: #0a0a0a;
+}
+
+.dashboard-light .text-\[\#00d68f\],
+.dashboard-light .text-emerald-400 {
+  color: #059669;
+}
+
+.dashboard-light .text-\[\#ff6b6b\],
+.dashboard-light .text-rose-400 {
+  color: #e11d48;
+}
+
+.dashboard-light .text-\[\#feca57\],
+.dashboard-light .text-amber-400 {
+  color: #ea580c;
+}
+
+.dashboard-light .text-purple-400,
+.dashboard-light .text-blue-400 {
+  color: #ea580c;
+}
+
+/* Surface & border overrides in light mode */
+.dashboard-light .bg-white\/\[0\.01\],
+.dashboard-light .bg-white\/\[0\.02\],
+.dashboard-light .bg-white\/\[0\.03\],
+.dashboard-light .bg-white\/\[0\.04\],
+.dashboard-light .bg-white\/\[0\.05\],
+.dashboard-light .bg-white\/5,
+.dashboard-light .bg-white\/10 {
+  background-color: #f5f5f5;
+}
+
+.dashboard-light .hover\:bg-white\/\[0\.02\]:hover,
+.dashboard-light .hover\:bg-white\/\[0\.04\]:hover,
+.dashboard-light .hover\:bg-white\/\[0\.1\]:hover,
+.dashboard-light .hover\:bg-white\/10:hover,
+.dashboard-light .hover\:bg-white\/15:hover {
+  background-color: #ececec;
+}
+
+.dashboard-light .bg-black\/40 {
+  background-color: #f5f5f5;
+}
+
+.dashboard-light .bg-\[\#141426\],
+.dashboard-light .bg-\[\#0f0f1a\]\/95,
+.dashboard-light .bg-\[\#0f0f1a\]\/90 {
+  background-color: #ffffff;
+}
+
+.dashboard-light .border-white\/5,
+.dashboard-light .border-white\/10,
+.dashboard-light .border-white\/15,
+.dashboard-light .border-white\/\[0\.07\],
+.dashboard-light .border-white\/\[0\.08\] {
+  border-color: #e5e5e5;
+}
+
+.dashboard-light .hover\:border-white\/10:hover,
+.dashboard-light .hover\:border-white\/15:hover {
+  border-color: #d4d4d4;
+}
+
+.dashboard-light .divide-white\/5 > :not(:last-child) {
+  border-color: #e5e5e5;
+}
+
+.dashboard-light .hover\:text-white:hover {
+  color: #0a0a0a;
+}
+
+.dashboard-light .skeleton-dark {
+  background: linear-gradient(90deg, #f5f5f5 25%, #e5e5e5 50%, #f5f5f5 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.dashboard-light .doughnut-cutout {
+  background-color: #ffffff;
+}
+
+.dashboard-light ::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 10, 0.16);
+}
+.dashboard-light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 10, 10, 0.28);
+}
+

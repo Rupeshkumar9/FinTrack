@@ -5,16 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { budgetService, categoryService } from '@/services/dataService';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
-import {
-  Target,
-  Plus,
-  Trash2,
-  X,
-  AlertTriangle,
-  CheckCircle2,
-  TrendingUp,
-  Calendar,
-} from 'lucide-react';
+import { Target, Plus, Trash2, X, AlertTriangle, CheckCircle2, TrendingUp, Calendar } from 'lucide-react';
+import { KpiValueSkeleton, BudgetListSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 export default function BudgetsPage() {
   const { user } = useAuth();
@@ -138,7 +130,7 @@ export default function BudgetsPage() {
               setYear(parseInt(y, 10));
               setMonth(parseInt(m, 10));
             }}
-            className="dark-input w-auto text-xs sm:text-sm font-semibold"
+            className="dark-input w-auto text-xs sm:text-sm font-semibold cursor-pointer"
           >
             {monthOptions.map((opt, idx) => (
               <option key={idx} value={`${opt.y}-${opt.m}`}>
@@ -153,7 +145,7 @@ export default function BudgetsPage() {
               setShowModal(true);
             }}
             disabled={availableCategories.length === 0}
-            className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={16} /> Set Budget
           </button>
@@ -166,36 +158,54 @@ export default function BudgetsPage() {
           <span className="text-[11px] font-bold text-[#9898b0] uppercase tracking-wider block mb-1">
             Total Allocated Budget
           </span>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#4e8cff] tracking-tight block">
-            {formatCurrency(totalAllocated, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-1 block">
-            Across {budgets.length} categories
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#4e8cff] tracking-tight block">
+                {formatCurrency(totalAllocated, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-1 block">
+                Across {budgets.length} categories
+              </span>
+            </>
+          )}
         </div>
 
         <div className="stat-card-base stat-card-expense">
           <span className="text-[11px] font-bold text-[#9898b0] uppercase tracking-wider block mb-1">
             Spent in Target Categories
           </span>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#ff6b6b] tracking-tight block">
-            {formatCurrency(totalSpent, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-1 block">
-            {overallPercentage}% of total limit consumed
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#ff6b6b] tracking-tight block">
+                {formatCurrency(totalSpent, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-1 block">
+                {overallPercentage}% of total limit consumed
+              </span>
+            </>
+          )}
         </div>
 
         <div className="stat-card-base stat-card-income">
           <span className="text-[11px] font-bold text-[#9898b0] uppercase tracking-wider block mb-1">
             Remaining Buffer
           </span>
-          <span className="text-2xl sm:text-3xl font-extrabold text-[#00d68f] tracking-tight block">
-            {formatCurrency(totalRemaining, currency)}
-          </span>
-          <span className="text-xs text-[#9898b0] mt-1 block">
-            Safe to spend this month
-          </span>
+          {loading ? (
+            <KpiValueSkeleton />
+          ) : (
+            <>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#00d68f] tracking-tight block">
+                {formatCurrency(totalRemaining, currency)}
+              </span>
+              <span className="text-xs text-[#9898b0] mt-1 block">
+                Safe to spend this month
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -209,10 +219,7 @@ export default function BudgetsPage() {
         </h2>
 
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-3 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-            <p className="text-xs text-[#9898b0]">Loading budgets...</p>
-          </div>
+          <BudgetListSkeleton count={4} />
         ) : budgets.length === 0 ? (
           <div className="text-center py-16">
             <span className="text-3xl block mb-2">🎯</span>
@@ -225,7 +232,7 @@ export default function BudgetsPage() {
                 setForm({ amount: '', categoryId: availableCategories[0]?.id || '' });
                 setShowModal(true);
               }}
-              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-blue-500 to-purple-600 shadow-md cursor-pointer"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors cursor-pointer"
             >
               + Create First Budget
             </button>
@@ -364,7 +371,7 @@ export default function BudgetsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-md cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Set Limit'}
                 </button>
