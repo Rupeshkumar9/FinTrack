@@ -1,24 +1,31 @@
 import './globals.css';
+import { Manrope } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
 import { Toaster } from 'react-hot-toast';
 
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
+
 export const metadata = {
-  title: { default: 'FinTrack — Smart Personal Finance & Expense Tracker', template: '%s | FinTrack' },
-  description: 'Take full control of your money with FinTrack. Beautiful dark glassmorphic expense tracking, visual budget planning, multi-currency support, and financial analytics.',
+  title: { default: 'FinTrack | Personal Finance, Budgets & Expense Tracker', template: '%s | FinTrack' },
+  description: 'Track daily expenses, set monthly category budgets, and monitor six month cash flow trends in a private personal ledger. Explore guest mode with zero signup.',
   keywords: ['expense tracker', 'budget planner', 'personal finance', 'money management', 'financial freedom', 'savings rate', 'income expense tracker'],
   authors: [{ name: 'FinTrack Team' }],
   creator: 'FinTrack',
   openGraph: {
-    title: 'FinTrack — Smart Personal Finance & Expense Tracker',
-    description: 'Track expenses, create monthly budgets, and analyze spending habits with elegance.',
+    title: 'FinTrack | Personal Finance, Budgets & Expense Tracker',
+    description: 'Track expenses, create monthly budgets, and analyze spending habits in one calm ledger.',
     siteName: 'FinTrack',
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FinTrack — Smart Personal Finance & Expense Tracker',
-    description: 'Track expenses, create monthly budgets, and analyze spending habits with elegance.',
+    title: 'FinTrack | Personal Finance, Budgets & Expense Tracker',
+    description: 'Track expenses, create monthly budgets, and analyze spending habits in one calm ledger.',
   },
   robots: { index: true, follow: true }
 };
@@ -32,8 +39,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="h-full">
-      <body className="h-full antialiased selection:bg-indigo-500 selection:text-white">
+    <html lang="en" className={`h-full ${manrope.variable}`}>
+      <body className="h-full font-sans antialiased selection:bg-orange-500 selection:text-white">
         <AuthProvider>
           <Toaster
             position="top-right"

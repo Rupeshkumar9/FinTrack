@@ -26,8 +26,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.clear();
-      if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/auth')) {
+      localStorage.removeItem('token');
+      const isGuestMode = new URLSearchParams(window.location.search).get('mode') === 'guest';
+      if (
+        !isGuestMode &&
+        !window.location.pathname.startsWith('/login') &&
+        !window.location.pathname.startsWith('/auth')
+      ) {
         window.location.href = '/login';
       }
     }

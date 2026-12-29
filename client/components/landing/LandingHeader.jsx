@@ -16,12 +16,13 @@ export default function LandingHeader() {
   const navLinks = isBlogRoute
     ? [
         { label: 'Home', href: '/', useNextLink: true },
-        { label: 'Live Sandbox', href: '/#sandbox', useNextLink: true },
+        { label: 'Guest mode', href: '/dashboard?mode=guest', useNextLink: true },
       ]
     : [
-        { label: 'Live Sandbox', href: '#sandbox', useNextLink: false },
+        { label: 'Preview', href: '#preview', useNextLink: false },
         { label: 'Features', href: '#features', useNextLink: false },
-        { label: 'How It Works', href: '#how-it-works', useNextLink: false },
+        { label: 'FAQ', href: '#faq', useNextLink: false },
+        { label: 'Guest mode', href: '/dashboard?mode=guest', useNextLink: true },
       ];
 
   return (

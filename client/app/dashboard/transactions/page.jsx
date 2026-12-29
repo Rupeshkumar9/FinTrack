@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { transactionService, categoryService } from '@/services/dataService';
+import { useDashboardMode } from '@/context/DashboardModeContext';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
 import { Plus, Search, Trash2, Edit3, X, ChevronLeft, ChevronRight, Filter, ArrowUpRight, ArrowDownRight, Calendar } from 'lucide-react';
 import { TransactionListSkeleton } from '@/components/dashboard/DashboardSkeletons';
+import ConfirmModal from '@/components/dashboard/ConfirmModal';
 
 export default function TransactionsPage() {
-  const { user } = useAuth();
+  const { activeUser: user, services, isGuest, resetVersion } = useDashboardMode();
+  const { transactionService, categoryService } = services;
   const currency = user?.currency || 'INR';
 
   const [transactions, setTransactions] = useState([]);
@@ -38,13 +39,17 @@ export default function TransactionsPage() {
   });
   const [saving, setSaving] = useState(false);
 
+  // Delete confirmation modal
+  const [txToDelete, setTxToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     categoryService.getAll().then((cats) => setCategories(cats || [])).catch(() => {});
-  }, []);
+  }, [isGuest, resetVersion]);
 
   useEffect(() => {
     loadTransactions();
-  }, [page, typeFilter, categoryFilter, startDate, endDate]);
+  }, [page, typeFilter, categoryFilter, startDate, endDate, isGuest, resetVersion]);
 
   // Debounced search
   useEffect(() => {
@@ -145,14 +150,18 @@ export default function TransactionsPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this transaction?')) return;
+  const handleConfirmDelete = async () => {
+    if (!txToDelete) return;
+    setDeleting(true);
     try {
-      await transactionService.delete(id);
+      await transactionService.delete(txToDelete.id);
       toast.success('Transaction removed');
+      setTxToDelete(null);
       loadTransactions();
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete transaction');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -173,9 +182,9 @@ export default function TransactionsPage() {
 
         <button
           onClick={openAddModal}
-          className="px-5 py-3 rounded-xl font-bold text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Plus size={18} /> New Transaction
+          <Plus size={15} /> New Transaction
         </button>
       </div>
 
@@ -334,7 +343,7 @@ export default function TransactionsPage() {
                         <Edit3 size={16} />
                       </button>
                       <button
-                        onClick={() => handleDelete(tx.id)}
+                        onClick={() => setTxToDelete(tx)}
                         className="p-2 rounded-lg text-[#9898b0] hover:text-[#ff6b6b] hover:bg-rose-500/10 transition-colors cursor-pointer"
                         title="Delete"
                       >
@@ -519,6 +528,19 @@ export default function TransactionsPage() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={!!txToDelete}
+        title="Delete transaction?"
+        description={
+          txToDelete
+            ? `This will permanently remove "${txToDelete.description || txToDelete.category?.name || 'Untitled'}" (${formatCurrency(txToDelete.amount, currency)}) from your ledger.`
+            : ''
+        }
+        confirmLabel="Delete transaction"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setTxToDelete(null)}
+      />
     </div>
   );
 }

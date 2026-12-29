@@ -25,6 +25,8 @@ const DEFAULT_INCOME_CATEGORIES = [
 
 const generateToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
+const ALLOWED_CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'];
+
 const register = async (req, res, next) => {
   try {
     const { name, email, password, currency } = req.body;
@@ -32,15 +34,14 @@ const register = async (req, res, next) => {
     if (existing) return res.status(400).json({ message: 'Email already exists' });
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6366f1&color=fff&bold=true`;
+    const safeCurrency = ALLOWED_CURRENCIES.includes(currency) ? currency : 'INR';
 
     const user = await prisma.user.create({
       data: {
         name,
         email,
         password: hashedPassword,
-        avatar,
-        currency: currency || 'INR',
+        currency: safeCurrency,
       },
     });
 
@@ -87,4 +88,43 @@ const getMe = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export default { register, login, getMe };
+const updateProfile = async (req, res, next) => {
+  try {
+    const rawName = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    const rawEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const rawCurrency = typeof req.body.currency === 'string' ? req.body.currency.toUpperCase() : undefined;
+
+    if (rawName.length < 2) {
+      return res.status(400).json({ message: 'Name must be at least 2 characters' });
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(rawEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+    if (rawCurrency !== undefined && !ALLOWED_CURRENCIES.includes(rawCurrency)) {
+      return res.status(400).json({ message: 'Unsupported currency selected' });
+    }
+
+    const existing = await prisma.user.findFirst({
+      where: { email: rawEmail, NOT: { id: req.user.id } },
+    });
+    if (existing) {
+      return res.status(400).json({ message: 'Email is already in use by another account' });
+    }
+
+    const data = { name: rawName, email: rawEmail };
+    if (rawCurrency !== undefined) {
+      data.currency = rawCurrency;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data,
+      select: { id: true, name: true, email: true, avatar: true, currency: true },
+    });
+
+    res.json(updated);
+  } catch (error) { next(error); }
+};
+
+export default { register, login, getMe, updateProfile };

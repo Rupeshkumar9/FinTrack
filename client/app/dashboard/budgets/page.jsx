@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { budgetService, categoryService } from '@/services/dataService';
+import { useDashboardMode } from '@/context/DashboardModeContext';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
 import { Target, Plus, Trash2, X, AlertTriangle, CheckCircle2, TrendingUp, Calendar } from 'lucide-react';
 import { KpiValueSkeleton, BudgetListSkeleton } from '@/components/dashboard/DashboardSkeletons';
+import ConfirmModal from '@/components/dashboard/ConfirmModal';
 
 export default function BudgetsPage() {
-  const { user } = useAuth();
+  const { activeUser: user, services, isGuest, resetVersion } = useDashboardMode();
+  const { budgetService, categoryService } = services;
   const currency = user?.currency || 'INR';
 
   const [budgets, setBudgets] = useState([]);
@@ -25,15 +26,19 @@ export default function BudgetsPage() {
   const [form, setForm] = useState({ amount: '', categoryId: '' });
   const [saving, setSaving] = useState(false);
 
+  // Delete confirmation modal
+  const [budgetToDelete, setBudgetToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     categoryService.getAll().then((cats) => {
       setCategories((cats || []).filter((c) => c.type === 'expense'));
     }).catch(() => {});
-  }, []);
+  }, [isGuest, resetVersion]);
 
   useEffect(() => {
     loadBudgets();
-  }, [month, year]);
+  }, [month, year, isGuest, resetVersion]);
 
   const loadBudgets = async () => {
     setLoading(true);
@@ -78,14 +83,18 @@ export default function BudgetsPage() {
     }
   };
 
-  const handleDeleteBudget = async (id) => {
-    if (!confirm('Remove this category budget?')) return;
+  const handleConfirmDeleteBudget = async () => {
+    if (!budgetToDelete) return;
+    setDeleting(true);
     try {
-      await budgetService.delete(id);
+      await budgetService.delete(budgetToDelete.id);
       toast.success('Budget limit removed');
+      setBudgetToDelete(null);
       loadBudgets();
-    } catch (err) {
+    } catch {
       toast.error('Failed to remove budget');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -121,7 +130,7 @@ export default function BudgetsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
           {/* Month selector */}
           <select
             value={`${year}-${month}`}
@@ -130,7 +139,7 @@ export default function BudgetsPage() {
               setYear(parseInt(y, 10));
               setMonth(parseInt(m, 10));
             }}
-            className="dark-input w-auto text-xs sm:text-sm font-semibold cursor-pointer"
+            className="dark-input w-auto! text-xs sm:text-sm font-semibold cursor-pointer shrink-0"
           >
             {monthOptions.map((opt, idx) => (
               <option key={idx} value={`${opt.y}-${opt.m}`}>
@@ -145,9 +154,9 @@ export default function BudgetsPage() {
               setShowModal(true);
             }}
             disabled={availableCategories.length === 0}
-            className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus size={16} /> Set Budget
+            <Plus size={15} /> Set Budget
           </button>
         </div>
       </div>
@@ -288,7 +297,7 @@ export default function BudgetsPage() {
                       </div>
 
                       <button
-                        onClick={() => handleDeleteBudget(b.id)}
+                        onClick={() => setBudgetToDelete(b)}
                         className="opacity-0 group-hover:opacity-100 p-2 text-[#64748b] hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-all cursor-pointer"
                         title="Remove budget"
                       >
@@ -380,6 +389,19 @@ export default function BudgetsPage() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={!!budgetToDelete}
+        title="Remove category budget?"
+        description={
+          budgetToDelete
+            ? `This will remove the monthly budget limit of ${formatCurrency(budgetToDelete.amount, currency)} for ${budgetToDelete.category?.name || 'this category'}. Your recorded transactions will not be affected.`
+            : ''
+        }
+        confirmLabel="Remove budget"
+        loading={deleting}
+        onConfirm={handleConfirmDeleteBudget}
+        onCancel={() => setBudgetToDelete(null)}
+      />
     </div>
   );
 }

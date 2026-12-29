@@ -19,7 +19,7 @@ export const AuthProvider = ({ children }) => {
             const u = await authService.getMe();
             setUser(u);
           } catch {
-            localStorage.clear();
+            localStorage.removeItem('token');
             setUser(null);
           }
         }
@@ -49,13 +49,19 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     if (typeof window !== 'undefined') {
-      localStorage.clear();
+      localStorage.removeItem('token');
     }
     setUser(null);
   };
 
+  const updateProfile = async (info) => {
+    const updated = await authService.updateProfile(info);
+    setUser(updated);
+    return updated;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

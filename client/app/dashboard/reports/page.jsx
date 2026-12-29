@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
 import { useDashboardTheme } from '@/context/DashboardThemeContext';
-import { reportService } from '@/services/dataService';
+import { useDashboardMode } from '@/context/DashboardModeContext';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
 import { Download, BarChart3, TrendingUp, FileSpreadsheet, PieChart, Calendar } from 'lucide-react';
@@ -23,7 +22,8 @@ ChartJS.register(
 );
 
 export default function ReportsPage() {
-  const { user } = useAuth();
+  const { activeUser: user, services, isGuest, resetVersion } = useDashboardMode();
+  const { reportService } = services;
   const { isLight } = useDashboardTheme();
   const currency = user?.currency || 'INR';
 
@@ -34,7 +34,7 @@ export default function ReportsPage() {
 
   useEffect(() => {
     loadReports();
-  }, []);
+  }, [isGuest, resetVersion]);
 
   const loadReports = async () => {
     setLoading(true);

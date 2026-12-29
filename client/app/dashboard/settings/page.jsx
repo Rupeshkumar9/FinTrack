@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { categoryService } from '@/services/dataService';
+import { useDashboardMode } from '@/context/DashboardModeContext';
 import toast from 'react-hot-toast';
-import { User, Plus, Trash2, X, Coins, Shield, Layers, Sparkles } from 'lucide-react';
+import { User, Plus, Trash2, X, Layers, Edit3, AlertTriangle } from 'lucide-react';
 import { CategoryGridSkeleton } from '@/components/dashboard/DashboardSkeletons';
+import ConfirmModal from '@/components/dashboard/ConfirmModal';
+import UserAvatar from '@/components/dashboard/UserAvatar';
 
 const EMOJI_PALETTE = [
   '📦', '🍔', '🚗', '🏠', '💡', '🛍️', '🎬', '🏥', '📚', '✈️',
@@ -19,9 +20,16 @@ const COLOR_PALETTE = [
 ];
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { activeUser: user, services, isGuest, resetVersion, updateProfile } = useDashboardMode();
+  const { categoryService } = services;
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Edit Profile Modal State
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileForm, setProfileForm] = useState({ name: '', email: '', currency: 'INR' });
+  const [profileError, setProfileError] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
@@ -33,9 +41,64 @@ export default function SettingsPage() {
   });
   const [saving, setSaving] = useState(false);
 
+  // Delete confirmation modal
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     loadCategories();
-  }, []);
+  }, [isGuest, resetVersion]);
+
+  useEffect(() => {
+    if (!showProfileModal) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && !savingProfile) {
+        setShowProfileModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [showProfileModal, savingProfile]);
+
+  const openProfileModal = () => {
+    setProfileForm({
+      name: user?.name || '',
+      email: user?.email || '',
+      currency: user?.currency || 'INR',
+    });
+    setProfileError('');
+    setShowProfileModal(true);
+  };
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    const name = profileForm.name.trim();
+    const email = profileForm.email.trim().toLowerCase();
+    const currency = profileForm.currency;
+
+    if (name.length < 2) {
+      setProfileError('Name must be at least 2 characters.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setProfileError('Please enter a valid email address.');
+      return;
+    }
+
+    setSavingProfile(true);
+    setProfileError('');
+    try {
+      await updateProfile({ name, email, currency });
+      toast.success('Profile updated');
+      setShowProfileModal(false);
+    } catch (err) {
+      setProfileError(err.response?.data?.message || 'Failed to update profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const isChangingCurrency = profileForm.currency !== (user?.currency || 'INR');
 
   const loadCategories = async () => {
     setLoading(true);
@@ -76,14 +139,19 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteCategory = async (id) => {
-    if (!confirm('Are you sure you want to delete this category?')) return;
+  const handleConfirmDeleteCategory = async () => {
+    if (!categoryToDelete) return;
+    setDeleting(true);
     try {
-      await categoryService.delete(id);
+      await categoryService.delete(categoryToDelete.id);
       toast.success('Category deleted');
+      setCategoryToDelete(null);
       loadCategories();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Cannot delete category with active transactions');
+      setCategoryToDelete(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -104,25 +172,33 @@ export default function SettingsPage() {
 
       {/* Profile Card */}
       <div className="glass-card p-6 border border-white/10">
-        <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-          <User size={18} className="text-[#4e8cff]" />
-          <span>User Profile</span>
-        </h2>
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <User size={18} className="text-[#4e8cff]" />
+            <span>User Profile</span>
+          </h2>
+
+          <button
+            type="button"
+            onClick={openProfileModal}
+            className="px-3.5 py-2 rounded-xl font-semibold text-xs text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Edit3 size={14} /> Edit Profile
+          </button>
+        </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center font-bold text-white text-2xl shadow-lg shadow-purple-500/20">
-            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-          </div>
+          <UserAvatar user={user} size="lg" />
 
           <div className="space-y-1">
             <h3 className="text-lg font-bold text-white">{user?.name || 'User'}</h3>
             <p className="text-sm text-[#9898b0]">{user?.email}</p>
-            <div className="flex items-center gap-2 pt-1 text-xs">
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
               <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-[#4e8cff] font-semibold border border-blue-500/20">
                 Active Currency: {user?.currency || 'INR'}
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#00d68f] font-semibold border border-emerald-500/20">
-                Status: Verified
+                Status: {isGuest ? 'Demo Preview' : 'Verified'}
               </span>
             </div>
           </div>
@@ -144,9 +220,9 @@ export default function SettingsPage() {
 
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Plus size={16} /> Add Category
+            <Plus size={15} /> Add Category
           </button>
         </div>
 
@@ -173,7 +249,7 @@ export default function SettingsPage() {
                     <span className="text-xs font-semibold text-white truncate">{c.name}</span>
                   </div>
                   <button
-                    onClick={() => handleDeleteCategory(c.id)}
+                    onClick={() => setCategoryToDelete(c)}
                     className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
                     title="Delete Category"
                   >
@@ -208,7 +284,7 @@ export default function SettingsPage() {
                     <span className="text-xs font-semibold text-white truncate">{c.name}</span>
                   </div>
                   <button
-                    onClick={() => handleDeleteCategory(c.id)}
+                    onClick={() => setCategoryToDelete(c)}
                     className="opacity-0 group-hover:opacity-100 text-[#64748b] hover:text-[#ff6b6b] transition-all p-1 cursor-pointer"
                     title="Delete Category"
                   >
@@ -341,6 +417,140 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+      {/* ─── EDIT PROFILE MODAL ─── */}
+      {showProfileModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => {
+            if (!savingProfile) setShowProfileModal(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-profile-title"
+            onClick={(e) => e.stopPropagation()}
+            className="glass-card max-w-md w-full p-6 border border-white/15 bg-[#141426] animate-fade-scale"
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+              <h3 id="edit-profile-title" className="text-lg font-bold text-white">
+                Edit Profile
+              </h3>
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={() => setShowProfileModal(false)}
+                aria-label="Close edit profile modal"
+                className="p-1 rounded-lg text-[#9898b0] hover:text-white cursor-pointer disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {profileError && (
+              <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
+                {profileError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProfile} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#9898b0] mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                  placeholder="Enter your full name"
+                  className="dark-input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#9898b0] mb-1.5">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className="dark-input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#9898b0] mb-1.5">
+                  Preferred Currency
+                </label>
+                <select
+                  value={profileForm.currency}
+                  onChange={(e) => setProfileForm({ ...profileForm, currency: e.target.value })}
+                  className="dark-input cursor-pointer"
+                >
+                  <option value="INR">₹ INR — Indian Rupee</option>
+                  <option value="USD">$ USD — US Dollar</option>
+                  <option value="EUR">€ EUR — Euro</option>
+                  <option value="GBP">£ GBP — British Pound</option>
+                </select>
+                {isChangingCurrency && (
+                  <div
+                    role="alert"
+                    className="mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-400 leading-relaxed"
+                  >
+                    <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+                    <span>
+                      Switching from <strong>{user?.currency || 'INR'}</strong> to{' '}
+                      <strong>{profileForm.currency}</strong> changes the display symbol and
+                      formatting only. Existing transactions and budgets will <strong>not</strong> be
+                      converted. Best used if you selected the wrong currency at signup or cleared
+                      your data.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={() => setShowProfileModal(false)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#9898b0] hover:text-white bg-white/5 cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  {savingProfile && (
+                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  )}
+                  <span>{savingProfile ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={!!categoryToDelete}
+        title="Delete category?"
+        description={
+          categoryToDelete
+            ? `Are you sure you want to delete "${categoryToDelete.icon} ${categoryToDelete.name}"? Categories with existing transactions cannot be removed.`
+            : ''
+        }
+        confirmLabel="Delete category"
+        loading={deleting}
+        onConfirm={handleConfirmDeleteCategory}
+        onCancel={() => setCategoryToDelete(null)}
+      />
     </div>
   );
 }

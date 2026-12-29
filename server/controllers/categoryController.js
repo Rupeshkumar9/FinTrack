@@ -23,7 +23,6 @@ const updateCategory = async (req, res, next) => {
   try {
     const category = await prisma.category.update({
       where: { id: req.params.id, userId: req.user.id },
-      where: { id: req.params.id },
       data: req.body,
     });
     res.json(category);
@@ -32,10 +31,9 @@ const updateCategory = async (req, res, next) => {
 
 const deleteCategory = async (req, res, next) => {
   try {
-    const txCount = await prisma.transaction.count({ where: { categoryId: req.params.id } });
+    const txCount = await prisma.transaction.count({ where: { categoryId: req.params.id, userId: req.user.id } });
     if (txCount > 0) return res.status(400).json({ message: 'Cannot delete category with existing transactions' });
     await prisma.category.delete({ where: { id: req.params.id, userId: req.user.id } });
-    await prisma.category.delete({ where: { id: req.params.id } });
     res.json({ message: 'Category deleted' });
   } catch (error) { next(error); }
 };

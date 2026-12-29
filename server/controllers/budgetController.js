@@ -44,7 +44,6 @@ const upsertBudget = async (req, res, next) => {
 const deleteBudget = async (req, res, next) => {
   try {
     await prisma.budget.delete({ where: { id: req.params.id, userId: req.user.id } });
-    await prisma.budget.delete({ where: { id: req.params.id } });
     res.json({ message: 'Budget deleted' });
   } catch (error) { next(error); }
 };

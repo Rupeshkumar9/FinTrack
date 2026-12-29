@@ -48,7 +48,6 @@ const updateTransaction = async (req, res, next) => {
     if (categoryId) data.categoryId = categoryId;
     const transaction = await prisma.transaction.update({
       where: { id: req.params.id, userId: req.user.id }, data, include: { category: true },
-      where: { id: req.params.id }, data, include: { category: true },
     });
     res.json(transaction);
   } catch (error) { next(error); }
@@ -57,7 +56,6 @@ const updateTransaction = async (req, res, next) => {
 const deleteTransaction = async (req, res, next) => {
   try {
     await prisma.transaction.delete({ where: { id: req.params.id, userId: req.user.id } });
-    await prisma.transaction.delete({ where: { id: req.params.id } });
     res.json({ message: 'Transaction deleted' });
   } catch (error) { next(error); }
 };

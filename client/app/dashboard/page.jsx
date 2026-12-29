@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
 import { useDashboardTheme } from '@/context/DashboardThemeContext';
-import { transactionService, reportService, categoryService } from '@/services/dataService';
+import { useDashboardMode } from '@/context/DashboardModeContext';
 import { formatCurrency } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
 
@@ -19,6 +18,7 @@ import {
   DoughnutChartSkeleton,
   TransactionListSkeleton,
 } from '@/components/dashboard/DashboardSkeletons';
+import ConfirmModal from '@/components/dashboard/ConfirmModal';
 
 ChartJS.register(
   ArcElement,
@@ -33,7 +33,8 @@ ChartJS.register(
 );
 
 export default function DashboardOverview() {
-  const { user } = useAuth();
+  const { activeUser: user, services, isGuest, withMode, resetVersion } = useDashboardMode();
+  const { transactionService, reportService, categoryService } = services;
   const { isLight } = useDashboardTheme();
   const currency = user?.currency || 'INR';
 
@@ -53,7 +54,11 @@ export default function DashboardOverview() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { loadAllData() }, []);
+  // Delete confirmation modal
+  const [txToDelete, setTxToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => { loadAllData() }, [isGuest, resetVersion]);
 
   const loadAllData = async () => {
     setLoading(true);
@@ -122,14 +127,18 @@ export default function DashboardOverview() {
     }
   };
 
-  const handleDeleteTransaction = async (id) => {
-    if (!confirm('Are you sure you want to delete this transaction?')) return;
+  const handleConfirmDeleteTransaction = async () => {
+    if (!txToDelete) return;
+    setDeleting(true);
     try {
-      await transactionService.delete(id);
+      await transactionService.delete(txToDelete.id);
       toast.success('Transaction deleted');
+      setTxToDelete(null);
       loadAllData();
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete transaction');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -213,14 +222,14 @@ export default function DashboardOverview() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/dashboard/transactions"
+            href={withMode('/dashboard/transactions')}
             className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#e8e8f0] bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-all flex items-center gap-2"
           >
             <Layers size={15} /> All Transactions
           </Link>
           <Link
-            href="/dashboard/budgets"
-            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all flex items-center gap-1.5"
+            href={withMode('/dashboard/budgets')}
+            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <PiggyBank size={15} /> View Budgets
           </Link>
@@ -328,7 +337,7 @@ export default function DashboardOverview() {
               <h2 className="text-lg font-bold text-white tracking-tight">Quick Add</h2>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
-              Live Sync
+              {isGuest ? 'Local Demo' : 'Live Sync'}
             </span>
           </div>
 
@@ -518,7 +527,7 @@ export default function DashboardOverview() {
                 <p className="text-xs text-[#9898b0]">Latest records in your database</p>
               </div>
               <Link
-                href="/dashboard/transactions"
+                href={withMode('/dashboard/transactions')}
                 className="text-xs text-[#4e8cff] hover:underline font-semibold flex items-center gap-1"
               >
                 View all <ArrowRight size={13} />
@@ -580,7 +589,7 @@ export default function DashboardOverview() {
                           {formattedAmt}
                         </span>
                         <button
-                          onClick={() => handleDeleteTransaction(tx.id)}
+                          onClick={() => setTxToDelete(tx)}
                           className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-[#64748b] hover:text-[#ff6b6b] hover:bg-rose-500/10 transition-all cursor-pointer"
                           title="Delete transaction"
                         >
@@ -595,6 +604,19 @@ export default function DashboardOverview() {
           </div>
         </div>
       </div>
+      <ConfirmModal
+        open={!!txToDelete}
+        title="Delete transaction?"
+        description={
+          txToDelete
+            ? `This will permanently remove "${txToDelete.description || txToDelete.category?.name || 'Untitled'}" (${formatCurrency(txToDelete.amount, currency)}) from your ledger.`
+            : ''
+        }
+        confirmLabel="Delete transaction"
+        loading={deleting}
+        onConfirm={handleConfirmDeleteTransaction}
+        onCancel={() => setTxToDelete(null)}
+      />
     </div>
   );
 }

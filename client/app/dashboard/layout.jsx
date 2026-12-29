@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardThemeProvider, useDashboardTheme } from '@/context/DashboardThemeContext';
+import { DashboardModeProvider, useDashboardMode } from '@/context/DashboardModeContext';
+import GuestModeBanner from '@/components/dashboard/GuestModeBanner';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -12,6 +14,7 @@ import {
   BarChart3,
   Settings,
   LogOut,
+  LogIn,
   Wallet,
   Menu,
   X,
@@ -20,6 +23,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { DashboardShellSkeleton } from '@/components/dashboard/DashboardSkeletons';
+import UserAvatar from '@/components/dashboard/UserAvatar';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -30,30 +34,33 @@ const NAV_ITEMS = [
 ];
 
 function DashboardShell({ children }) {
-  const { user, loading, logout, isAuthenticated } = useAuth();
+  const { loading, logout, isAuthenticated } = useAuth();
+  const { isGuest, activeUser, withMode } = useDashboardMode();
   const { isLight, setTheme, toggleTheme } = useDashboardTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !isAuthenticated) {
+    if (!isGuest && !loading && !isAuthenticated) {
       router.push('/login');
     }
-  }, [loading, isAuthenticated, router]);
+  }, [isGuest, loading, isAuthenticated, router]);
 
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  if (loading) {
+  if (!isGuest && loading) {
     return <DashboardShellSkeleton isLight={isLight} />;
   }
 
-  if (!isAuthenticated) {
+  if (!isGuest && !isAuthenticated) {
     return null;
   }
+
+  const displayUser = activeUser;
 
   return (
     <div
@@ -77,7 +84,7 @@ function DashboardShell({ children }) {
             isLight ? 'border-neutral-200' : 'border-white/[0.07]'
           }`}
         >
-          <Link href="/dashboard" className="flex items-center gap-3 group">
+          <Link href={withMode('/dashboard')} className="flex items-center gap-3 group">
             <div
               className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
                 isLight
@@ -100,7 +107,7 @@ function DashboardShell({ children }) {
                   isLight ? 'text-neutral-500' : 'text-[#9898b0]'
                 }`}
               >
-                Personal Suite
+                {isGuest ? 'Guest Preview' : 'Personal Suite'}
               </span>
             </div>
           </Link>
@@ -115,7 +122,7 @@ function DashboardShell({ children }) {
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={withMode(item.href)}
                   className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all group ${
                     isActive
                       ? isLight
@@ -229,39 +236,42 @@ function DashboardShell({ children }) {
                 : 'bg-white/[0.03] border-white/[0.05]'
             }`}
           >
-            <div
-              className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0 ${
-                isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
-              }`}
-            >
-              {user?.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatar} alt="" className="w-full h-full object-cover rounded-lg" />
-              ) : (
-                user?.name?.charAt(0)?.toUpperCase() || 'U'
-              )}
-            </div>
+            <UserAvatar user={displayUser} size="md" />
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-semibold truncate ${isLight ? 'text-neutral-950' : 'text-white'}`}>
-                {user?.name || 'User'}
+                {displayUser?.name || 'User'}
               </p>
               <p className={`text-xs truncate ${isLight ? 'text-neutral-500' : 'text-[#9898b0]'}`}>
-                {user?.email}
+                {displayUser?.email}
               </p>
             </div>
           </div>
 
-          <button
-            onClick={logout}
-            className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-              isLight
-                ? 'text-rose-600 hover:bg-rose-50 border-rose-200'
-                : 'text-[#ff6b6b] hover:bg-rose-500/10 border-rose-500/10 hover:border-rose-500/30'
-            }`}
-          >
-            <LogOut size={15} />
-            <span>Sign Out</span>
-          </button>
+          {isGuest ? (
+            <Link
+              href={isAuthenticated ? '/dashboard' : '/login'}
+              className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all border ${
+                isLight
+                  ? 'text-neutral-950 bg-white hover:bg-neutral-100 border-neutral-300'
+                  : 'text-white bg-white/5 hover:bg-white/10 border-white/15'
+              }`}
+            >
+              <LogIn size={15} />
+              <span>{isAuthenticated ? 'Exit to My Dashboard' : 'Sign In'}</span>
+            </Link>
+          ) : (
+            <button
+              onClick={logout}
+              className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                isLight
+                  ? 'text-rose-600 hover:bg-rose-50 border-rose-200'
+                  : 'text-[#ff6b6b] hover:bg-rose-500/10 border-rose-500/10 hover:border-rose-500/30'
+              }`}
+            >
+              <LogOut size={15} />
+              <span>Sign Out</span>
+            </button>
+          )}
         </div>
       </aside>
 
@@ -273,7 +283,7 @@ function DashboardShell({ children }) {
             : 'bg-[#0f0f1a]/90 backdrop-blur-xl border-white/[0.08]'
         }`}
       >
-        <Link href="/dashboard" className="flex items-center gap-2.5">
+        <Link href={withMode('/dashboard')} className="flex items-center gap-2.5">
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center ${
               isLight
@@ -301,13 +311,7 @@ function DashboardShell({ children }) {
           >
             {isLight ? <Moon size={18} /> : <Sun size={18} />}
           </button>
-          <div
-            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white ${
-              isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
-            }`}
-          >
-            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-          </div>
+          <UserAvatar user={displayUser} size="sm" />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className={`p-2 ${isLight ? 'text-neutral-700 hover:text-neutral-950' : 'text-[#9898b0] hover:text-white'}`}
@@ -318,100 +322,96 @@ function DashboardShell({ children }) {
         </div>
       </header>
 
-      {/* ─── MOBILE DRAWER MENU ─── */}
+      {/* ─── MOBILE DRAWER MENU (Account & Home only; pages live in bottom footer bar) ─── */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end animate-fade-scale">
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end animate-fade-scale"
+          onClick={() => setMobileMenuOpen(false)}
+        >
           <div
-            className={`border-t rounded-t-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto ${
+            onClick={(e) => e.stopPropagation()}
+            className={`border-t rounded-t-3xl p-6 space-y-4 ${
               isLight ? 'bg-white border-neutral-200' : 'bg-[#141426] border-white/10'
             }`}
           >
             <div
-              className={`flex items-center justify-between pb-3 border-b ${
+              className={`flex items-center justify-between pb-4 border-b ${
                 isLight ? 'border-neutral-200' : 'border-white/10'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white ${
-                    isLight ? 'bg-orange-500' : 'bg-gradient-to-tr from-purple-600 to-blue-500'
-                  }`}
-                >
-                  {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-                </div>
-                <div>
-                  <p className={`font-bold text-sm ${isLight ? 'text-neutral-950' : 'text-white'}`}>
-                    {user?.name}
+              <div className="flex items-center gap-3 min-w-0">
+                <UserAvatar user={displayUser} size="md" />
+                <div className="min-w-0">
+                  <p className={`font-bold text-sm truncate ${isLight ? 'text-neutral-950' : 'text-white'}`}>
+                    {displayUser?.name}
                   </p>
-                  <p className={`text-xs ${isLight ? 'text-neutral-500' : 'text-[#9898b0]'}`}>
-                    {user?.email}
+                  <p className={`text-xs truncate ${isLight ? 'text-neutral-500' : 'text-[#9898b0]'}`}>
+                    {displayUser?.email}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className={`p-1.5 rounded-lg ${
-                  isLight ? 'bg-neutral-100 text-neutral-600' : 'bg-white/5 text-[#9898b0]'
+                aria-label="Close menu"
+                className={`p-1.5 rounded-lg shrink-0 cursor-pointer ${
+                  isLight ? 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200' : 'bg-white/5 text-[#9898b0] hover:text-white'
                 }`}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <nav className="space-y-1.5 py-2">
-              {NAV_ITEMS.map((item) => {
-                const isActive = pathname === item.href;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                      isActive
-                        ? isLight
-                          ? 'bg-neutral-950 text-white'
-                          : 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                        : isLight
-                        ? 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
-                        : 'text-[#9898b0] hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    <Icon size={18} />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-
+            <div className="space-y-2.5 pt-1">
               <Link
                 href="/"
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                onClick={() => setMobileMenuOpen(false)}
+                className={`w-full py-3 px-4 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-2 ${
                   isLight
-                    ? 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
-                    : 'text-[#9898b0] hover:text-white hover:bg-white/5'
+                    ? 'text-neutral-900 bg-neutral-50 border-neutral-200 hover:bg-neutral-100'
+                    : 'text-[#e8e8f0] bg-white/[0.04] border-white/10 hover:bg-white/10'
                 }`}
               >
-                <Home size={18} />
+                <Home size={17} />
                 <span>Home</span>
               </Link>
-            </nav>
 
-            <button
-              onClick={logout}
-              className={`w-full py-3 rounded-xl text-sm font-bold border flex items-center justify-center gap-2 ${
-                isLight
-                  ? 'text-rose-600 bg-rose-50 border-rose-200'
-                  : 'text-rose-400 bg-rose-500/10 border-rose-500/20'
-              }`}
-            >
-              <LogOut size={16} /> Sign Out
-            </button>
+              {isGuest ? (
+                <Link
+                  href={isAuthenticated ? '/dashboard' : '/login'}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`w-full py-3 px-4 rounded-xl text-sm font-bold border flex items-center justify-center gap-2 ${
+                    isLight
+                      ? 'text-neutral-950 bg-white border-neutral-300 hover:bg-neutral-100'
+                      : 'text-white bg-white/10 border-white/15 hover:bg-white/15'
+                  }`}
+                >
+                  <LogIn size={17} />
+                  <span>{isAuthenticated ? 'Exit to My Dashboard' : 'Sign In'}</span>
+                </Link>
+              ) : (
+                <button
+                  onClick={logout}
+                  className={`w-full py-3 px-4 rounded-xl text-sm font-bold border flex items-center justify-center gap-2 cursor-pointer ${
+                    isLight
+                      ? 'text-rose-600 bg-rose-50 border-rose-200 hover:bg-rose-100'
+                      : 'text-rose-400 bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/15'
+                  }`}
+                >
+                  <LogOut size={17} />
+                  <span>Sign Out</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* ─── MAIN APP CONTENT ─── */}
       <main className="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-x-hidden">
-        <div className="max-w-7xl mx-auto">{children}</div>
+        <div className="max-w-7xl mx-auto">
+          <GuestModeBanner />
+          {children}
+        </div>
       </main>
 
       {/* ─── MOBILE BOTTOM QUICK BAR ─── */}
@@ -428,7 +428,7 @@ function DashboardShell({ children }) {
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={withMode(item.href)}
               className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-colors ${
                 isActive
                   ? isLight
@@ -449,10 +449,19 @@ function DashboardShell({ children }) {
   );
 }
 
+function DashboardShellFallback() {
+  const { isLight } = useDashboardTheme();
+  return <DashboardShellSkeleton isLight={isLight} />;
+}
+
 export default function DashboardLayout({ children }) {
   return (
     <DashboardThemeProvider>
-      <DashboardShell>{children}</DashboardShell>
+      <Suspense fallback={<DashboardShellFallback />}>
+        <DashboardModeProvider>
+          <DashboardShell>{children}</DashboardShell>
+        </DashboardModeProvider>
+      </Suspense>
     </DashboardThemeProvider>
   );
 }

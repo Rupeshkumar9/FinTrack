@@ -211,10 +211,10 @@ export default async function BlogPage({ searchParams }) {
 
                     <div className="pt-6 mt-6 border-t border-neutral-800">
                       <Link
-                        href="/#sandbox"
+                        href="/dashboard?mode=guest"
                         className="text-xs font-bold text-orange-400 hover:text-orange-300 inline-flex items-center gap-1.5"
                       >
-                        Try Live Sandbox <ArrowRight size={13} />
+                        Open guest mode <ArrowRight size={13} />
                       </Link>
                     </div>
                   </div>
@@ -273,7 +273,7 @@ export default async function BlogPage({ searchParams }) {
 
           <div className="flex items-center gap-5 font-medium">
             <Link href="/" className="hover:text-neutral-950">Home</Link>
-            <Link href="/#sandbox" className="hover:text-neutral-950">Live Sandbox</Link>
+            <Link href="/dashboard?mode=guest" className="hover:text-neutral-950">Guest mode</Link>
             <FooterAuthLink />
           </div>
         </div>
